@@ -341,7 +341,7 @@ class Runner
             "    __V = if __R[HasError] then [#\"error\" = __R[Error][Message], reason = __R[Error][Reason]]\n" +
             "        else if Value.Is(__R[Value], type table) then\n" +
             "            [schema = Table.ToRecords(Table.Schema(__R[Value])[[Name], [TypeName]]),\n" +
-            "             rows = let __F = Table.FirstN(__R[Value], " + maxRows + "), __C = List.Transform(Table.ColumnNames(__F), (c) => List.Transform(Table.Column(__F, c), __Cell)) in if List.IsEmpty(__C) then {} else List.Zip(__C),\n" +
+            "             rows = let __F = Table.FirstN(__R[Value], " + maxRows + "), __C = List.Transform(Table.ColumnNames(__F), (c) => let L = Table.Column(__F, c) in List.Transform(List.Positions(L), (i) => let x = try L{i} in if x[HasError] then \"Error: \" & x[Error][Message] else __Cell(x[Value]))) in if List.IsEmpty(__C) then {} else List.Zip(__C),\n" +
             "             count = Table.RowCount(__R[Value])]\n" +
             "        else [value = __Cell(__R[Value])]," +
             "\n    __J0 = try Text.FromBinary(Json.FromValue(__V)),\n    __J = if __J0[HasError] then Text.FromBinary(Json.FromValue([#\"error\" = \"could not serialise the result: \" & __J0[Error][Message]])) else __J0[Value],\n    __Out = #table({\"Payload\"}, {{ __J }})\nin\n    __Out";

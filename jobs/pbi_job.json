@@ -96,29 +96,29 @@
     {
      "kind": "dax",
      "query": "DEFINE\nMEASURE 'Sales'[Total Revenue] =\nSUM ( Sales[Sales_Amount] )\nEVALUATE\nSUMMARIZECOLUMNS (\n    ROLLUPADDISSUBTOTAL ( Products[Category], \"IsGrandTotal\" ),\n    \"Total Revenue\", [Total Revenue]\n)\nORDER BY [IsGrandTotal], Products[Category]",
-     "id": "x39d0f8b9737c81af"
+     "id": "x27959eed4af9af1e"
     },
     {
      "kind": "dax",
      "query": "DEFINE\nCOLUMN 'Sales'[Line Value] =\nSales[Quantity] * Sales[Unit_Price]\nMEASURE 'Sales'[Total Revenue] =\nSUM ( Sales[Sales_Amount] )\nEVALUATE\nTOPN ( 4, SELECTCOLUMNS ( 'Sales', \"Sales_ID\", Sales[Sales_ID], \"Quantity\", Sales[Quantity], \"Unit_Price\", Sales[Unit_Price], \"Line Value\", 'Sales'[Line Value] ), [Sales_ID], ASC )\nORDER BY [Sales_ID]",
-     "id": "x539b1aea2ca228fe"
+     "id": "x368a7902de023cd7"
     },
     {
      "kind": "dax",
      "query": "DEFINE\nCOLUMN 'Sales'[Line Value] =\nSales[Quantity] * Sales[Unit_Price]\nMEASURE 'Sales'[Total Revenue] =\nSUM ( Sales[Sales_Amount] )\nMEASURE 'Sales'[Revenue YTD] =\nTOTALYTD ( [Total Revenue], 'Calendar'[Date] )\nMEASURE 'Sales'[Margin %] =\nDIVIDE ( SUM ( Sales[Profit] ), [Total Revenue] )\nEVALUATE\nSUMMARIZECOLUMNS (\n    'Calendar'[Year],\n    \"Revenue YTD\", [Revenue YTD], \"Margin %\", [Margin %]\n)\nORDER BY 'Calendar'[Year]",
-     "id": "xf57586fccc538080"
+     "id": "xc52f1642656e2f57"
     },
     {
      "kind": "m",
      "expr": "CleanCustomers",
      "rows": 5,
-     "id": "xcfe307b4766bfbcb"
+     "id": "x3270529c44b01331"
     },
     {
      "kind": "m",
      "expr": "let\n    Source = CleanCustomers,\n    Bad = Table.TransformColumnTypes(Source, {{\"Signup_Date\", type date}}),\n    Errors = Table.SelectRowsWithErrors(Bad, {\"Signup_Date\"})\nin\n    Errors",
      "rows": 40,
-     "id": "x5b6620b229d7e157"
+     "id": "x296d08c74e8f6a52"
     }
    ]
   }
