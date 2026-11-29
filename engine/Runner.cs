@@ -86,7 +86,7 @@ class Runner
 
     static string Wrap(string expr) =>
         "let\n    __T = (" + expr + "\n    ),\n" +
-        "    __S = Table.Schema(__T)[[Name, TypeName]],\n" +
+        "    __S = Table.Schema(__T)[[Name], [TypeName]],\n" +
         "    __Out = #table({\"Payload\"}, {{ Text.FromBinary(Json.FromValue(Table.ToRecords(__S))) }})\n" +
         "in\n    __Out";
 
@@ -333,7 +333,7 @@ class Runner
             "        else if Value.Is(v, type list) then \"[List]\" else if Value.Is(v, type binary) then \"[Binary]\" else if Value.Is(v, type function) then \"[Function]\" else v,\n" +
             "    __V = if __R[HasError] then [#\"error\" = __R[Error][Message], reason = __R[Error][Reason]]\n" +
             "        else if Value.Is(__R[Value], type table) then\n" +
-            "            [schema = Table.ToRecords(Table.Schema(__R[Value])[[Name, TypeName]]),\n" +
+            "            [schema = Table.ToRecords(Table.Schema(__R[Value])[[Name], [TypeName]]),\n" +
             "             rows = List.Transform(Table.ToRows(Table.FirstN(__R[Value], " + maxRows + ")), (r) => List.Transform(r, __Cell)),\n" +
             "             count = Table.RowCount(__R[Value])]\n" +
             "        else [value = __Cell(__R[Value])]," +
