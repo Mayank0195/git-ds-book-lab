@@ -1,9 +1,6 @@
-prepare:
+train:
+  model: logreg      # logreg | tree
+  C: 1.0             # inverse regularisation strength (logreg)
+  max_depth: null    # tree depth (null = unlimited)
   test_size: 0.3
   seed: 7
-featurize:
-  plan_dummies: true
-train:
-  model: logreg
-  C: 1.0
-  max_depth: 4
