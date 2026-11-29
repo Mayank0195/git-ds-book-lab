@@ -123,6 +123,8 @@ class Runner
         {
             ClearModel(m);
             AddExpressions(m, model);
+            try { m.SaveChanges(); }
+            catch (Exception e) { try { m.UndoLocalChanges(); } catch { } throw new Exception("expressions: " + e.Message); }
             var tables = model["tables"]?.AsArray() ?? new JsonArray();
             // pass 1: schemas of the M tables
             foreach (var tn in tables)
@@ -134,8 +136,14 @@ class Runner
                 s.Partitions.Add(new Partition { Name = s.Name, Source = new MPartitionSource { Expression = Wrap((string)t["m"]!) } });
                 m.Tables.Add(s);
             }
-            m.RequestRefresh(RefreshType.Full);
-            m.SaveChanges();
+            try { m.RequestRefresh(RefreshType.Full); m.SaveChanges(); }
+            catch (Exception e)
+            {
+                try { m.UndoLocalChanges(); } catch { }
+                foreach (var ex in m.Expressions) Console.WriteLine("EXPR " + ex.Name + ":\n" + ex.Expression);
+                foreach (var tb in m.Tables) foreach (var pa in tb.Partitions) if (pa.Source is MPartitionSource ms) Console.WriteLine("PART " + tb.Name + ":\n" + ms.Expression);
+                throw new Exception("schema pass: " + e.Message);
+            }
             var schemas = new Dictionary<string, JsonArray>();
             using (var conn = Open(null, null))
                 foreach (var tn in tables)
@@ -323,7 +331,7 @@ class Runner
             "    __Cell = (v) => let x = try v in if x[HasError] then \"Error: \" & x[Error][Message] else\n" +
             "        if v = null then null else if Value.Is(v, type table) then \"[Table]\" else if Value.Is(v, type record) then \"[Record]\"\n" +
             "        else if Value.Is(v, type list) then \"[List]\" else if Value.Is(v, type binary) then \"[Binary]\" else if Value.Is(v, type function) then \"[Function]\" else v,\n" +
-            "    __V = if __R[HasError] then [error = __R[Error][Message], reason = __R[Error][Reason]]\n" +
+            "    __V = if __R[HasError] then [#\"error\" = __R[Error][Message], reason = __R[Error][Reason]]\n" +
             "        else if Value.Is(__R[Value], type table) then\n" +
             "            [schema = Table.ToRecords(Table.Schema(__R[Value])[[Name, TypeName]]),\n" +
             "             rows = List.Transform(Table.ToRows(Table.FirstN(__R[Value], " + maxRows + ")), (r) => List.Transform(r, __Cell)),\n" +
@@ -342,6 +350,7 @@ class Runner
         catch (Exception e)
         {
             try { m.UndoLocalChanges(); } catch { }
+            Console.WriteLine("M FAILED:\n" + wrapped);
             return new JsonObject { ["error"] = Clean(e.Message) };
         }
         string payload;
