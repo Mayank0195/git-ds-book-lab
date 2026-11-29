@@ -1,0 +1,22 @@
+name: p3-retry
+on:
+  push:
+    branches: [book/p3-ci]
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Flaky download with retries
+        timeout-minutes: 2
+        run: |
+          flaky() {           # fails twice, then succeeds (stands in for a network call)
+            n=$(( $(cat /tmp/attempts 2>/dev/null || echo 0) + 1 )); echo $n > /tmp/attempts
+            [ "$n" -ge 3 ]
+          }
+          for attempt in 1 2 3 4; do
+            if flaky; then echo "attempt $attempt: ok"; break; fi
+            echo "attempt $attempt: failed, retrying in $((2 ** attempt)) s"; sleep $((2 ** attempt))
+          done

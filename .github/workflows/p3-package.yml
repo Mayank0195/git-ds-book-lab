@@ -1,0 +1,25 @@
+name: p3-package
+on:
+  push:
+    branches: [book/p3-ci]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install build twine
+      - name: Build sdist and wheel
+        run: python -m build && ls dist/
+      - name: Check metadata
+        run: python -m twine check dist/*
+      - name: Install the wheel in a clean environment
+        run: |
+          python -m venv /tmp/clean && /tmp/clean/bin/pip install -q dist/*.whl
+          cd /tmp && /tmp/clean/bin/python -c \
+            "import churn, churn.features; print('installed churn', churn.__version__)"
+          unzip -l "$GITHUB_WORKSPACE"/dist/*.whl | awk 'NR > 3 {print $4}' | grep -v '^$'

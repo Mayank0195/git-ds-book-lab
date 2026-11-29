@@ -1,0 +1,28 @@
+name: p3-diagnostics
+on:
+  push:
+    branches: [book/p3-ci]
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Evaluate (fails on purpose)
+        id: eval
+        continue-on-error: true
+        run: |
+          mkdir -p logs && echo "AUC computation: division by zero in fold 3" | tee logs/eval.log
+          exit 1
+      - name: Diagnostics only when evaluation failed
+        if: steps.eval.outcome == 'failure'
+        run: |
+          echo "outcome=${{ steps.eval.outcome }} conclusion=${{ steps.eval.conclusion }}"
+          df -h / | tail -n 1 | awk '{print "disk free: " $4}'
+          nproc | sed 's/^/cpus: /'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: eval-logs
+          path: logs/

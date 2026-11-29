@@ -1,0 +1,27 @@
+name: p3-summary
+on:
+  push:
+    branches: [book/p3-ci]
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Data report
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import csv, collections
+          rows = list(csv.DictReader(open("tests/fixtures/customers_sample.csv")))
+          by = collections.defaultdict(list)
+          for r in rows:
+              by[r["plan"]].append(int(r["churned"]))
+          print("### Sample data report\n\n| plan | customers | churn rate |\n|---|---|---|")
+          for plan, v in sorted(by.items()):
+              print(f"| {plan} | {len(v)} | {sum(v) / len(v):.3f} |")
+          EOF
+          echo "::notice title=Rows::$(($(wc -l < tests/fixtures/customers_sample.csv) - 1)) rows"
+          echo "::warning file=tests/fixtures/customers_sample.csv,line=1::sample is not stratified"
+          echo "::group::First three rows"; head -n 4 tests/fixtures/customers_sample.csv; echo "::endgroup::"
+          cat "$GITHUB_STEP_SUMMARY"
