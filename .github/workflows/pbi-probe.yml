@@ -1,0 +1,62 @@
+name: pbi-probe
+on:
+  push:
+    branches: [pbi/probe]
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Power BI Desktop
+        shell: pwsh
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $exe = "$env:RUNNER_TEMP\PBIDesktopSetup_x64.exe"
+          Invoke-WebRequest -Uri "https://download.microsoft.com/download/8/8/0/880BCA75-79DD-466A-927D-1ABF1F5454B0/PBIDesktopSetup_x64.exe" -OutFile $exe
+          "installer: {0:N0} bytes" -f (Get-Item $exe).Length
+          $p = Start-Process -FilePath $exe -ArgumentList '-quiet','-norestart','ACCEPT_EULA=1' -Wait -PassThru
+          "installer exit code: $($p.ExitCode)"
+          Get-ChildItem "C:\Program Files\Microsoft Power BI Desktop\bin" -Filter "msmdsrv.exe" -ErrorAction SilentlyContinue | Select-Object FullName, @{n='Version';e={$_.VersionInfo.ProductVersion}}
+          (Get-Item "C:\Program Files\Microsoft Power BI Desktop\bin\PBIDesktop.exe").VersionInfo.ProductVersion
+      - name: Start Power BI Desktop and find its engine port
+        shell: pwsh
+        run: |
+          Start-Process "C:\Program Files\Microsoft Power BI Desktop\bin\PBIDesktop.exe"
+          $deadline = (Get-Date).AddMinutes(8)
+          $port = $null
+          while (-not $port -and (Get-Date) -lt $deadline) {
+            Start-Sleep 10
+            $f = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Power BI Desktop\AnalysisServicesWorkspaces" -Recurse -Filter msmdsrv.port.txt -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($f) { $port = (Get-Content $f.FullName -Encoding Unicode -Raw).Trim() }
+            "waiting... msmdsrv running: $([bool](Get-Process msmdsrv -ErrorAction SilentlyContinue))"
+          }
+          "port: $port"
+          Get-Process PBIDesktop, msmdsrv -ErrorAction SilentlyContinue | Select-Object Name, Id
+          "PORT=$port" | Out-File -Append $env:GITHUB_ENV
+      - name: Run the probe
+        shell: pwsh
+        run: |
+          cd probe
+          dotnet run -c Release -- $env:PORT ..\data\sales.csv
+  sqlserver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Lab-only-Passw0rd!"
+        ports: ["1433:1433"]
+    steps:
+      - name: Query SQL Server
+        run: |
+          which sqlcmd || true
+          for i in $(seq 1 30); do
+            docker exec "${{ job.services.mssql.id }}" /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "Lab-only-Passw0rd!" -Q "SELECT @@VERSION" -h -1 && break
+            sleep 5
+          done
+          sqlcmd -S localhost -U sa -P "Lab-only-Passw0rd!" -C -Q "SELECT TOP 1 name FROM sys.databases ORDER BY name" || echo "host sqlcmd failed"
