@@ -1,7 +1,8 @@
 using System;
 using System.IO;
 using Microsoft.AnalysisServices.Tabular;
-using Microsoft.AnalysisServices.AdomdClient;
+using AdomdConnection = Microsoft.AnalysisServices.AdomdClient.AdomdConnection;
+using AdomdCommand = Microsoft.AnalysisServices.AdomdClient.AdomdCommand;
 
 // Probe: connect to the Analysis Services engine of Power BI Desktop, add a table
 // loaded by Power Query M, a calculated table and a measure, refresh, run DAX.
