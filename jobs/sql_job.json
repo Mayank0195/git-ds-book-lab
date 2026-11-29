@@ -1,0 +1,25 @@
+{
+ "database": "RetailDB",
+ "setup": [
+  "IF DB_ID('RetailDB') IS NOT NULL DROP DATABASE RetailDB",
+  "CREATE DATABASE RetailDB",
+  "USE RetailDB; CREATE TABLE dbo.Sales (Sales_ID INT PRIMARY KEY, Customer_ID VARCHAR(10), Order_Date DATE, Amount DECIMAL(10,2))"
+ ],
+ "loads": {
+  "dbo.Sales": "sales.csv"
+ },
+ "items": [
+  {
+   "id": "s1",
+   "sql": "SELECT Customer_ID, SUM(Amount) AS Total FROM dbo.Sales GROUP BY Customer_ID ORDER BY Customer_ID"
+  },
+  {
+   "id": "s2",
+   "sql": "SELECT Sales_ID, Amount, SUM(Amount) OVER (ORDER BY Order_Date) AS Running FROM dbo.Sales"
+  },
+  {
+   "id": "s3",
+   "sql": "SELECT nope FROM dbo.Sales"
+  }
+ ]
+}

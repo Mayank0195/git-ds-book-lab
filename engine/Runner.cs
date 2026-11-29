@@ -1,0 +1,356 @@
+// Runner for the book's examples on the Analysis Services engine of Power BI Desktop.
+// Usage: Runner PORT JOB.json DATAFOLDER
+// For each model in the job: rebuild the model of Desktop's local database (tables
+// loaded by Power Query M, calculated tables, columns, measures, relationships,
+// roles), refresh it, then run the model's items (DAX queries, M expressions, DMV
+// queries, role tests) and print one line per item:  @@R <id> <base64 JSON>
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.AnalysisServices.Tabular;
+using AdomdConnection = Microsoft.AnalysisServices.AdomdClient.AdomdConnection;
+using AdomdCommand = Microsoft.AnalysisServices.AdomdClient.AdomdCommand;
+using TabularMeasure = Microsoft.AnalysisServices.Tabular.Measure;
+
+class Runner
+{
+    static string port = "";
+    static string dataFolder = "";
+    static Server srv;
+    static Database db;
+
+    static void Emit(string id, JsonObject o)
+    {
+        string b = Convert.ToBase64String(Encoding.UTF8.GetBytes(o.ToJsonString()));
+        Console.WriteLine($"@@R {id} {b}");
+    }
+
+    static void Main(string[] args)
+    {
+        port = args[0];
+        var job = JsonNode.Parse(File.ReadAllText(args[1]))!.AsObject();
+        dataFolder = Path.GetFullPath(args[2]);
+        if (!dataFolder.EndsWith("\\")) dataFolder += "\\";
+        srv = new Server();
+        srv.Connect($"Data Source=localhost:{port}");
+        db = srv.Databases[0];
+        Console.WriteLine($"engine {srv.Version}, compatibility level {db.CompatibilityLevel}");
+        foreach (var mn in job["models"]!.AsArray())
+        {
+            var model = mn!.AsObject();
+            string name = (string)model["name"]!;
+            var sw = Stopwatch.StartNew();
+            string err = BuildModel(model);
+            var status = new JsonObject { ["model"] = name, ["error"] = err, ["seconds"] = Math.Round(sw.Elapsed.TotalSeconds, 1) };
+            Emit("model:" + name, status);
+            Console.WriteLine($"model {name}: {(err ?? "ok")} ({sw.Elapsed.TotalSeconds:F1} s)");
+            foreach (var it in model["items"]?.AsArray() ?? new JsonArray())
+            {
+                var item = it!.AsObject();
+                string id = (string)item["id"]!;
+                string kind = (string)item["kind"]!;
+                JsonObject res;
+                try
+                {
+                    res = kind switch
+                    {
+                        "dax" => RunDax((string)item["query"]!, (string)item["roles"], (string)item["user"]),
+                        "m" => RunM((string)item["expr"]!, (int?)item["rows"] ?? 50),
+                        "timing" => RunTiming((string)item["query"]!, (int?)item["repeat"] ?? 3),
+                        _ => new JsonObject { ["error"] = "unknown kind " + kind }
+                    };
+                }
+                catch (Exception e) { res = new JsonObject { ["error"] = Clean(e.Message) }; }
+                Emit(id, res);
+            }
+        }
+    }
+
+    static string Clean(string s) => s.Replace("\r", "").Trim();
+
+    // ---------- model construction ----------
+    static void ClearModel(Model m)
+    {
+        m.Relationships.Clear();
+        m.Roles.Clear();
+        m.Tables.Clear();
+        m.Expressions.Clear();
+        m.SaveChanges();
+    }
+
+    static string Wrap(string expr) =>
+        "let\n    __T = (" + expr + "\n    ),\n" +
+        "    __S = Table.Schema(__T)[[Name, TypeName]],\n" +
+        "    __Out = #table({\"Payload\"}, {{ Text.FromBinary(Json.FromValue(Table.ToRecords(__S))) }})\n" +
+        "in\n    __Out";
+
+    static DataType MapType(string typeName) => typeName switch
+    {
+        "Int64.Type" => DataType.Int64,
+        "Number.Type" => DataType.Double,
+        "Currency.Type" => DataType.Decimal,
+        "Decimal.Type" => DataType.Decimal,
+        "Percentage.Type" => DataType.Double,
+        "Date.Type" => DataType.DateTime,
+        "DateTime.Type" => DataType.DateTime,
+        "DateTimeZone.Type" => DataType.DateTime,
+        "Logical.Type" => DataType.Boolean,
+        _ => DataType.String
+    };
+
+    static void AddExpressions(Model m, JsonObject model)
+    {
+        m.Expressions.Add(new NamedExpression
+        {
+            Name = "DataFolder",
+            Kind = ExpressionKind.M,
+            Expression = "\"" + dataFolder + "\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+        });
+        foreach (var kv in model["queries"]?.AsObject() ?? new JsonObject())
+            m.Expressions.Add(new NamedExpression { Name = kv.Key, Kind = ExpressionKind.M, Expression = (string)kv.Value! });
+    }
+
+    static string BuildModel(JsonObject model)
+    {
+        var m = db.Model;
+        try
+        {
+            ClearModel(m);
+            AddExpressions(m, model);
+            var tables = model["tables"]?.AsArray() ?? new JsonArray();
+            // pass 1: schemas of the M tables
+            foreach (var tn in tables)
+            {
+                var t = tn!.AsObject();
+                if (t["m"] == null) continue;
+                var s = new Table { Name = "__schema_" + (string)t["name"]! };
+                s.Columns.Add(new DataColumn { Name = "Payload", DataType = DataType.String, SourceColumn = "Payload" });
+                s.Partitions.Add(new Partition { Name = s.Name, Source = new MPartitionSource { Expression = Wrap((string)t["m"]!) } });
+                m.Tables.Add(s);
+            }
+            m.RequestRefresh(RefreshType.Full);
+            m.SaveChanges();
+            var schemas = new Dictionary<string, JsonArray>();
+            using (var conn = Open(null, null))
+                foreach (var tn in tables)
+                {
+                    var t = tn!.AsObject();
+                    if (t["m"] == null) continue;
+                    string n = (string)t["name"]!;
+                    using var cmd = new AdomdCommand($"EVALUATE '__schema_{n}'", conn);
+                    using var r = cmd.ExecuteReader();
+                    r.Read();
+                    schemas[n] = JsonNode.Parse(r.GetString(0))!.AsArray();
+                }
+            foreach (var n in schemas.Keys) m.Tables.Remove("__schema_" + n);
+            m.SaveChanges();
+
+            // pass 2: the real tables
+            foreach (var tn in tables)
+            {
+                var t = tn!.AsObject();
+                string n = (string)t["name"]!;
+                var table = new Table { Name = n, IsHidden = (bool?)t["hidden"] ?? false };
+                if (t["m"] != null)
+                {
+                    foreach (var c in schemas[n])
+                    {
+                        string cn = (string)c!["Name"]!;
+                        table.Columns.Add(new DataColumn { Name = cn, SourceColumn = cn, DataType = MapType((string)c["TypeName"]!) });
+                    }
+                    table.Partitions.Add(new Partition { Name = n, Source = new MPartitionSource { Expression = (string)t["m"]! } });
+                }
+                else
+                {
+                    table.Partitions.Add(new Partition { Name = n, Source = new CalculatedPartitionSource { Expression = (string)t["dax"]! } });
+                }
+                m.Tables.Add(table);
+            }
+            m.RequestRefresh(RefreshType.Full);
+            m.SaveChanges();
+
+            foreach (var cn in model["columns"]?.AsArray() ?? new JsonArray())
+            {
+                var c = cn!.AsObject();
+                var col = new CalculatedColumn { Name = (string)c["name"]!, Expression = (string)c["expr"]! };
+                if (c["format"] != null) col.FormatString = (string)c["format"];
+                m.Tables[(string)c["table"]!].Columns.Add(col);
+            }
+            foreach (var mn in model["measures"]?.AsArray() ?? new JsonArray())
+            {
+                var x = mn!.AsObject();
+                var me = new TabularMeasure { Name = (string)x["name"]!, Expression = (string)x["expr"]! };
+                if (x["format"] != null) me.FormatString = (string)x["format"];
+                m.Tables[(string)x["table"]!].Measures.Add(me);
+            }
+            foreach (var rn in model["relationships"]?.AsArray() ?? new JsonArray())
+            {
+                var r = rn!.AsObject();
+                var (ft, fc) = Split((string)r["from"]!);
+                var (tt, tc) = Split((string)r["to"]!);
+                var rel = new SingleColumnRelationship
+                {
+                    FromColumn = m.Tables[ft].Columns[fc],
+                    ToColumn = m.Tables[tt].Columns[tc],
+                    IsActive = (bool?)r["active"] ?? true,
+                    CrossFilteringBehavior = ((string)r["cross"] ?? "single") == "both" ? CrossFilteringBehavior.BothDirections : CrossFilteringBehavior.OneDirection,
+                };
+                string card = (string)r["card"] ?? "m1";
+                rel.FromCardinality = card == "11" ? RelationshipEndCardinality.One : RelationshipEndCardinality.Many;
+                rel.ToCardinality = card == "mm" ? RelationshipEndCardinality.Many : RelationshipEndCardinality.One;
+                m.Relationships.Add(rel);
+            }
+            foreach (var sn in model["sortBy"]?.AsArray() ?? new JsonArray())
+            {
+                var s = sn!.AsObject();
+                var tbl = m.Tables[(string)s["table"]!];
+                tbl.Columns[(string)s["column"]!].SortByColumn = tbl.Columns[(string)s["by"]!];
+            }
+            if (model["dateTable"] != null)
+            {
+                var (dt, dc) = Split((string)model["dateTable"]!);
+                m.Tables[dt].DataCategory = "Time";
+                m.Tables[dt].Columns[dc].IsKey = true;
+            }
+            foreach (var ron in model["roles"]?.AsArray() ?? new JsonArray())
+            {
+                var ro = ron!.AsObject();
+                var role = new ModelRole { Name = (string)ro["name"]!, ModelPermission = ModelPermission.Read };
+                foreach (var f in ro["filters"]!.AsObject())
+                    role.TablePermissions.Add(new TablePermission { Table = m.Tables[f.Key], FilterExpression = (string)f.Value! });
+                m.Roles.Add(role);
+            }
+            m.RequestRefresh(RefreshType.Calculate);
+            m.SaveChanges();
+            return null;
+        }
+        catch (Exception e)
+        {
+            try { m.UndoLocalChanges(); } catch { }
+            return Clean(e.Message);
+        }
+    }
+
+    static (string, string) Split(string qualified)
+    {
+        int i = qualified.IndexOf('[');
+        return (qualified.Substring(0, i).Trim('\''), qualified.Substring(i + 1).TrimEnd(']'));
+    }
+
+    static AdomdConnection Open(string roles, string user)
+    {
+        string cs = $"Data Source=localhost:{port};Catalog={db.Name}";
+        if (!string.IsNullOrEmpty(roles)) cs += $";Roles={roles}";
+        if (!string.IsNullOrEmpty(user)) cs += $";EffectiveUserName={user}";
+        var c = new AdomdConnection(cs);
+        c.Open();
+        return c;
+    }
+
+    // ---------- items ----------
+    static JsonNode Val(object v)
+    {
+        if (v == null || v is DBNull) return null;
+        return v switch
+        {
+            DateTime d => JsonValue.Create(d.ToString(d.TimeOfDay == TimeSpan.Zero ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)),
+            double x => double.IsFinite(x) ? JsonValue.Create(x) : JsonValue.Create(x.ToString(CultureInfo.InvariantCulture)),
+            decimal x => JsonValue.Create(x),
+            long x => JsonValue.Create(x),
+            int x => JsonValue.Create(x),
+            bool b => JsonValue.Create(b),
+            _ => JsonValue.Create(Convert.ToString(v, CultureInfo.InvariantCulture))
+        };
+    }
+
+    static JsonObject RunDax(string query, string roles, string user)
+    {
+        using var conn = Open(roles, user);
+        using var cmd = new AdomdCommand(query, conn);
+        var sw = Stopwatch.StartNew();
+        using var r = cmd.ExecuteReader();
+        var cols = new JsonArray();
+        for (int i = 0; i < r.FieldCount; i++) cols.Add(r.GetName(i));
+        var rows = new JsonArray();
+        int n = 0;
+        while (r.Read())
+        {
+            n++;
+            if (n > 500) continue;
+            var row = new JsonArray();
+            for (int i = 0; i < r.FieldCount; i++) row.Add(Val(r.IsDBNull(i) ? null : r.GetValue(i)));
+            rows.Add(row);
+        }
+        return new JsonObject { ["cols"] = cols, ["rows"] = rows, ["count"] = n, ["ms"] = sw.ElapsedMilliseconds };
+    }
+
+    static JsonObject RunTiming(string query, int repeat)
+    {
+        var times = new JsonArray();
+        for (int k = 0; k < repeat; k++)
+        {
+            ClearCache();
+            using var conn = Open(null, null);
+            using var cmd = new AdomdCommand(query, conn);
+            var sw = Stopwatch.StartNew();
+            using var r = cmd.ExecuteReader();
+            int n = 0;
+            while (r.Read()) n++;
+            times.Add(sw.ElapsedMilliseconds);
+        }
+        return new JsonObject { ["ms"] = times };
+    }
+
+    static void ClearCache()
+    {
+        string xmla = "<ClearCache xmlns=\"http://schemas.microsoft.com/analysisservices/2003/engine\"><Object><DatabaseID>" + db.ID + "</DatabaseID></Object></ClearCache>";
+        srv.Execute(xmla);
+    }
+
+    static int mCounter = 0;
+    static JsonObject RunM(string expr, int maxRows)
+    {
+        var m = db.Model;
+        string name = "__m_" + (++mCounter);
+        string wrapped =
+            "let\n    __R = try (" + expr + "\n    ),\n" +
+            "    __Cell = (v) => let x = try v in if x[HasError] then \"Error: \" & x[Error][Message] else\n" +
+            "        if v = null then null else if Value.Is(v, type table) then \"[Table]\" else if Value.Is(v, type record) then \"[Record]\"\n" +
+            "        else if Value.Is(v, type list) then \"[List]\" else if Value.Is(v, type binary) then \"[Binary]\" else if Value.Is(v, type function) then \"[Function]\" else v,\n" +
+            "    __V = if __R[HasError] then [error = __R[Error][Message], reason = __R[Error][Reason]]\n" +
+            "        else if Value.Is(__R[Value], type table) then\n" +
+            "            [schema = Table.ToRecords(Table.Schema(__R[Value])[[Name, TypeName]]),\n" +
+            "             rows = List.Transform(Table.ToRows(Table.FirstN(__R[Value], " + maxRows + ")), (r) => List.Transform(r, __Cell)),\n" +
+            "             count = Table.RowCount(__R[Value])]\n" +
+            "        else [value = __Cell(__R[Value])]," +
+            "\n    __Out = #table({\"Payload\"}, {{ Text.FromBinary(Json.FromValue(__V)) }})\nin\n    __Out";
+        var t = new Table { Name = name };
+        t.Columns.Add(new DataColumn { Name = "Payload", DataType = DataType.String, SourceColumn = "Payload" });
+        t.Partitions.Add(new Partition { Name = name, Source = new MPartitionSource { Expression = wrapped } });
+        m.Tables.Add(t);
+        try
+        {
+            m.RequestRefresh(RefreshType.Full);
+            m.SaveChanges();
+        }
+        catch (Exception e)
+        {
+            try { m.UndoLocalChanges(); } catch { }
+            return new JsonObject { ["error"] = Clean(e.Message) };
+        }
+        string payload;
+        using (var conn = Open(null, null))
+        using (var cmd = new AdomdCommand($"EVALUATE '{name}'", conn))
+        using (var r = cmd.ExecuteReader()) { r.Read(); payload = r.GetString(0); }
+        m.Tables.Remove(name);
+        m.SaveChanges();
+        var o = JsonNode.Parse(payload)!.AsObject();
+        return o;
+    }
+}

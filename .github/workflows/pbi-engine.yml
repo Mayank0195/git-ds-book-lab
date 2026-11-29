@@ -1,0 +1,64 @@
+name: pbi-engine
+on:
+  push:
+    branches: [pbi/engine]
+permissions:
+  contents: read
+jobs:
+  powerbi:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache the Power BI Desktop installer
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}\pbi
+          key: pbidesktop-x64-2026-11
+      - name: Install Power BI Desktop
+        shell: pwsh
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\pbi" | Out-Null
+          $exe = "$env:RUNNER_TEMP\pbi\PBIDesktopSetup_x64.exe"
+          if (-not (Test-Path $exe)) {
+            Invoke-WebRequest -Uri "https://download.microsoft.com/download/8/8/0/880BCA75-79DD-466A-927D-1ABF1F5454B0/PBIDesktopSetup_x64.exe" -OutFile $exe
+          }
+          $p = Start-Process -FilePath $exe -ArgumentList '-quiet','-norestart','ACCEPT_EULA=1' -Wait -PassThru
+          "installer exit code: $($p.ExitCode)"
+          "Power BI Desktop " + (Get-Item "C:\Program Files\Microsoft Power BI Desktop\bin\PBIDesktop.exe").VersionInfo.ProductVersion
+          "msmdsrv " + (Get-Item "C:\Program Files\Microsoft Power BI Desktop\bin\msmdsrv.exe").VersionInfo.ProductVersion
+      - name: Build the runner
+        shell: pwsh
+        run: dotnet build engine\Runner.csproj -c Release -o runner --nologo -v q
+      - name: Start Power BI Desktop
+        shell: pwsh
+        run: |
+          Start-Process "C:\Program Files\Microsoft Power BI Desktop\bin\PBIDesktop.exe"
+          $deadline = (Get-Date).AddMinutes(8); $port = $null
+          while (-not $port -and (Get-Date) -lt $deadline) {
+            Start-Sleep 5
+            $f = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Power BI Desktop\AnalysisServicesWorkspaces" -Recurse -Filter msmdsrv.port.txt -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($f) { $port = (Get-Content $f.FullName -Encoding Unicode -Raw).Trim() }
+          }
+          "engine port: $port"
+          "PORT=$port" | Out-File -Append $env:GITHUB_ENV
+      - name: Run the examples
+        shell: pwsh
+        run: .\runner\Runner.exe $env:PORT jobs\pbi_job.json data
+  sqlserver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Lab-only-Passw0rd!"
+        ports: ["1433:1433"]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the Python driver
+        run: python3 -m pip install --quiet pymssql
+      - name: Run the SQL examples
+        run: python3 engine/sqlrun.py jobs/sql_job.json data

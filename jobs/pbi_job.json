@@ -1,0 +1,145 @@
+{
+ "models": [
+  {
+   "name": "probe",
+   "queries": {
+    "Customers_Raw": "let\n    Source = Csv.Document(File.Contents(DataFolder & \"customers.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Promoted, {{\"Customer_ID\", type text}})\nin\n    Typed"
+   },
+   "tables": [
+    {
+     "name": "Sales",
+     "m": "let\n    Source = Csv.Document(File.Contents(DataFolder & \"sales.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Promoted, {{\"Sales_ID\", Int64.Type}, {\"Customer_ID\", type text}, {\"Order_Date\", type date}, {\"Amount\", Currency.Type}})\nin\n    Typed"
+    },
+    {
+     "name": "Customers",
+     "m": "let S = Customers_Raw, T = Table.TransformColumns(S, {{\"Region\", each Text.Proper(Text.Trim(_)), type text}}) in T"
+    },
+    {
+     "name": "Calendar",
+     "dax": "ADDCOLUMNS ( CALENDAR ( DATE ( 2025, 1, 1 ), DATE ( 2025, 3, 31 ) ), \"Month\", FORMAT ( [Date], \"MMM\" ), \"Month_No\", MONTH ( [Date] ) )"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "Sales[Customer_ID]",
+     "to": "Customers[Customer_ID]"
+    },
+    {
+     "from": "Sales[Order_Date]",
+     "to": "Calendar[Date]"
+    }
+   ],
+   "measures": [
+    {
+     "table": "Sales",
+     "name": "Total Amount",
+     "expr": "SUM ( Sales[Amount] )",
+     "format": "#,0.00"
+    }
+   ],
+   "sortBy": [
+    {
+     "table": "Calendar",
+     "column": "Month",
+     "by": "Month_No"
+    }
+   ],
+   "dateTable": "Calendar[Date]",
+   "roles": [
+    {
+     "name": "North",
+     "filters": {
+      "Customers": "Customers[Region] = \"North\""
+     }
+    },
+    {
+     "name": "ByEmail",
+     "filters": {
+      "Customers": "Customers[Email] = USERPRINCIPALNAME ()"
+     }
+    }
+   ],
+   "items": [
+    {
+     "id": "t1",
+     "kind": "dax",
+     "query": "EVALUATE SUMMARIZECOLUMNS ( Customers[Region], \"Total\", [Total Amount] )"
+    },
+    {
+     "id": "t2",
+     "kind": "dax",
+     "query": "DEFINE COLUMN Sales[Big] = IF ( Sales[Amount] > 80, \"Big\", \"Small\" ) EVALUATE SELECTCOLUMNS ( Sales, \"id\", Sales[Sales_ID], \"Big\", Sales[Big] )"
+    },
+    {
+     "id": "t3",
+     "kind": "dax",
+     "query": "DEFINE MEASURE Sales[YTD] = TOTALYTD ( [Total Amount], Calendar[Date] ) EVALUATE SUMMARIZECOLUMNS ( Calendar[Month], \"Amt\", [Total Amount], \"YTD\", [YTD] )"
+    },
+    {
+     "id": "t4",
+     "kind": "dax",
+     "query": "EVALUATE SUMMARIZECOLUMNS ( Customers[Region], \"Total\", [Total Amount] )",
+     "roles": "North"
+    },
+    {
+     "id": "t5",
+     "kind": "dax",
+     "query": "EVALUATE ROW ( \"user\", USERPRINCIPALNAME (), \"rows\", COUNTROWS ( Customers ) )",
+     "roles": "ByEmail",
+     "user": "ravi@contoso.example"
+    },
+    {
+     "id": "t6",
+     "kind": "dax",
+     "query": "EVALUATE SELECTCOLUMNS ( INFO.STORAGETABLECOLUMNS (), \"table\", [TABLE_ID], \"col\", [COLUMN_ID], \"dict\", [DICTIONARY_SIZE] )"
+    },
+    {
+     "id": "t7",
+     "kind": "dax",
+     "query": "DEFINE TABLE Top2 = TOPN ( 2, Sales, Sales[Amount] ) EVALUATE Top2"
+    },
+    {
+     "id": "t8",
+     "kind": "dax",
+     "query": "EVALUATE ROW ( \"x\", SUM ( Sales[Nope] ) )"
+    },
+    {
+     "id": "m1",
+     "kind": "m",
+     "expr": "let S = Customers_Raw, D = Table.Distinct(Table.SelectColumns(S, {\"Region\"})) in D"
+    },
+    {
+     "id": "m2",
+     "kind": "m",
+     "expr": "let F = Folder.Files(DataFolder & \"monthly\"), C = Table.Combine(List.Transform(F[Content], each Table.PromoteHeaders(Csv.Document(_)))), U = Table.UnpivotOtherColumns(C, {\"Product\"}, \"Month\", \"Units\") in U"
+    },
+    {
+     "id": "m3",
+     "kind": "m",
+     "expr": "let S = Table.FromRecords({[a = \"1\"], [a = \"x\"]}), T = Table.TransformColumnTypes(S, {{\"a\", Int64.Type}}) in T"
+    },
+    {
+     "id": "m4",
+     "kind": "m",
+     "expr": "let G = Table.Group(Customers_Raw, {\"Region\"}, {{\"Rows\", each _, type table}}) in G"
+    },
+    {
+     "id": "m5",
+     "kind": "m",
+     "expr": "Date.AddDays(#date(2025, 1, 31), 1)"
+    },
+    {
+     "id": "m6",
+     "kind": "m",
+     "expr": "let x = 1 / \"a\" in x"
+    },
+    {
+     "id": "tm",
+     "kind": "timing",
+     "query": "EVALUATE SUMMARIZECOLUMNS ( Customers[Region], \"Total\", [Total Amount] )",
+     "repeat": 2
+    }
+   ]
+  }
+ ]
+}
