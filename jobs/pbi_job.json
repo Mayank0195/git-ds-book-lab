@@ -87,38 +87,64 @@
     }
    ],
    "dateTable": "Calendar[Date]",
-   "measures": [],
-   "queries": {
-    "CleanCustomers": "let\n    Source = Csv.Document(File.Contents(DataFolder & \"raw\\customers_raw.csv\"), [Delimiter = \",\", Encoding = 65001]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Trimmed = Table.TransformColumns(Promoted, {{\"Segment\", each Text.Proper(Text.Trim(_)), type text}})\nin\n    Trimmed"
-   },
-   "name": "i8eead33b5a211310",
+   "measures": [
+    {
+     "table": "Sales",
+     "name": "Total Revenue",
+     "expr": "SUM ( Sales[Sales_Amount] )",
+     "format": "#,0.00"
+    },
+    {
+     "table": "Sales",
+     "name": "Total Cost",
+     "expr": "SUM ( Sales[Cost] )",
+     "format": "#,0.00"
+    },
+    {
+     "table": "Sales",
+     "name": "Total Profit",
+     "expr": "SUM ( Sales[Profit] )",
+     "format": "#,0.00"
+    },
+    {
+     "table": "Sales",
+     "name": "Units Sold",
+     "expr": "SUM ( Sales[Quantity] )",
+     "format": "#,0"
+    },
+    {
+     "table": "Sales",
+     "name": "Order Lines",
+     "expr": "COUNTROWS ( Sales )",
+     "format": "#,0"
+    },
+    {
+     "table": "Sales",
+     "name": "Active Customers",
+     "expr": "DISTINCTCOUNT ( Sales[Customer_ID] )",
+     "format": "#,0"
+    },
+    {
+     "table": "Sales",
+     "name": "Gross Margin %",
+     "expr": "DIVIDE ( [Total Profit], [Total Revenue] )",
+     "format": "0.0%"
+    }
+   ],
+   "queries": {},
+   "name": "ia8e11f83c85c7507",
    "items": [
     {
-     "kind": "dax",
-     "query": "DEFINE\nMEASURE 'Sales'[Total Revenue] =\nSUM ( Sales[Sales_Amount] )\nEVALUATE\nSUMMARIZECOLUMNS (\n    ROLLUPADDISSUBTOTAL ( Products[Category], \"IsGrandTotal\" ),\n    \"Total Revenue\", [Total Revenue]\n)\nORDER BY [IsGrandTotal], Products[Category]",
-     "id": "x27959eed4af9af1e"
-    },
-    {
-     "kind": "dax",
-     "query": "DEFINE\nCOLUMN 'Sales'[Line Value] =\nSales[Quantity] * Sales[Unit_Price]\nMEASURE 'Sales'[Total Revenue] =\nSUM ( Sales[Sales_Amount] )\nEVALUATE\nTOPN ( 4, SELECTCOLUMNS ( 'Sales', \"Sales_ID\", Sales[Sales_ID], \"Quantity\", Sales[Quantity], \"Unit_Price\", Sales[Unit_Price], \"Line Value\", 'Sales'[Line Value] ), [Sales_ID], ASC )\nORDER BY [Sales_ID]",
-     "id": "x368a7902de023cd7"
-    },
-    {
-     "kind": "dax",
-     "query": "DEFINE\nCOLUMN 'Sales'[Line Value] =\nSales[Quantity] * Sales[Unit_Price]\nMEASURE 'Sales'[Total Revenue] =\nSUM ( Sales[Sales_Amount] )\nMEASURE 'Sales'[Revenue YTD] =\nTOTALYTD ( [Total Revenue], 'Calendar'[Date] )\nMEASURE 'Sales'[Margin %] =\nDIVIDE ( SUM ( Sales[Profit] ), [Total Revenue] )\nEVALUATE\nSUMMARIZECOLUMNS (\n    'Calendar'[Year],\n    \"Revenue YTD\", [Revenue YTD], \"Margin %\", [Margin %]\n)\nORDER BY 'Calendar'[Year]",
-     "id": "xc52f1642656e2f57"
+     "kind": "m",
+     "expr": "Sales",
+     "rows": 3,
+     "id": "x8af38a45f55e1a2d"
     },
     {
      "kind": "m",
-     "expr": "CleanCustomers",
-     "rows": 5,
-     "id": "x3270529c44b01331"
-    },
-    {
-     "kind": "m",
-     "expr": "let\n    Source = CleanCustomers,\n    Bad = Table.TransformColumnTypes(Source, {{\"Signup_Date\", type date}}),\n    Errors = Table.SelectRowsWithErrors(Bad, {\"Signup_Date\"})\nin\n    Errors",
-     "rows": 40,
-     "id": "x296d08c74e8f6a52"
+     "expr": "let\n    Source = Customers,\n    Kept = Table.SelectColumns(Source, {\"Customer_ID\", \"Segment\"})\nin\n    Kept",
+     "rows": 3,
+     "id": "x413f75f476775d90"
     }
    ]
   }
