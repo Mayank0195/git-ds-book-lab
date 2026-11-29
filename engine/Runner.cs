@@ -25,6 +25,8 @@ class Runner
     static Server srv;
     static Database db;
 
+    static bool stuck = false;
+
     static void Emit(string id, JsonObject o)
     {
         string b = Convert.ToBase64String(Encoding.UTF8.GetBytes(o.ToJsonString()));
@@ -63,6 +65,28 @@ class Runner
                 string id = (string)item["id"]!;
                 string kind = (string)item["kind"]!;
                 JsonObject res;
+                if (stuck)
+                {
+                    Emit(id, new JsonObject { ["error"] = "not attempted: an earlier connection to an external source did not finish", ["timeout"] = true });
+                    continue;
+                }
+                if ((bool?)model["network"] == true)
+                {
+                    // connections to SQL Server, web or SharePoint sources: Desktop may wait for
+                    // credentials indefinitely, so these run last, each with a time limit
+                    var task = System.Threading.Tasks.Task.Run(() =>
+                    {
+                        try { return RunM((string)item["expr"]!, (int?)item["rows"] ?? 50); }
+                        catch (Exception e) { return new JsonObject { ["error"] = Clean(e.Message) }; }
+                    });
+                    if (task.Wait(TimeSpan.FromSeconds(90))) Emit(id, task.Result);
+                    else
+                    {
+                        stuck = true;
+                        Emit(id, new JsonObject { ["error"] = "the refresh did not finish within 90 seconds and was abandoned (Power BI Desktop was waiting for the data source)", ["timeout"] = true });
+                    }
+                    continue;
+                }
                 try
                 {
                     res = kind switch
@@ -241,6 +265,31 @@ class Runner
                     role.TablePermissions.Add(new TablePermission { Table = m.Tables[f.Key], FilterExpression = (string)f.Value! });
                 m.Roles.Add(role);
             }
+            foreach (var gn in model["calcGroups"]?.AsArray() ?? new JsonArray())
+            {
+                var g = gn!.AsObject();
+                m.DiscourageImplicitMeasures = true;
+                var gt = new Table
+                {
+                    Name = (string)g["name"]!,
+                    CalculationGroup = new CalculationGroup { Precedence = (int?)g["precedence"] ?? 0 },
+                };
+                gt.Columns.Add(new DataColumn { Name = (string)g["column"]!, DataType = DataType.String, SourceColumn = "Name" });
+                gt.Columns.Add(new DataColumn { Name = "Ordinal", DataType = DataType.Int64, SourceColumn = "Ordinal", IsHidden = true });
+                gt.Columns[(string)g["column"]!].SortByColumn = gt.Columns["Ordinal"];
+                gt.Partitions.Add(new Partition { Name = (string)g["name"]!, Source = new CalculationGroupSource() });
+                int ord = 0;
+                foreach (var itn in g["items"]!.AsArray())
+                {
+                    var it = itn!.AsObject();
+                    var ci = new CalculationItem { Name = (string)it["name"]!, Expression = (string)it["expr"]!, Ordinal = ord++ };
+                    if (it["format"] != null) ci.FormatStringDefinition = new FormatStringDefinition { Expression = (string)it["format"]! };
+                    gt.CalculationGroup.CalculationItems.Add(ci);
+                }
+                m.Tables.Add(gt);
+                m.SaveChanges();
+                gt.RequestRefresh(RefreshType.Full);
+            }
             m.RequestRefresh(RefreshType.Calculate);
             m.SaveChanges();
             return null;
@@ -334,7 +383,9 @@ class Runner
         var m = db.Model;
         string name = "__m_" + (++mCounter);
         string wrapped =
-            "let\n    __R = try (" + expr + "\n    ),\n" +
+            "let\n    __R0 = try (" + expr + "\n    ),\n" +
+            "    __R = if __R0[HasError] then __R0 else if Value.Is(__R0[Value], type record) then [HasError = false, Value = Record.ToTable(__R0[Value])]\n" +
+            "        else if Value.Is(__R0[Value], type list) then [HasError = false, Value = Table.FromColumns({__R0[Value]}, {\"Value\"})] else __R0,\n" +
             "    __Cell = (v) => let x = try v in if x[HasError] then \"Error: \" & x[Error][Message] else\n" +
             "        if v = null then null else if Value.Is(v, type table) then \"[Table]\" else if Value.Is(v, type record) then \"[Record]\"\n" +
             "        else if Value.Is(v, type list) then \"[List]\" else if Value.Is(v, type binary) then \"[Binary]\" else if Value.Is(v, type function) then \"[Function]\" else v,\n" +
@@ -352,7 +403,7 @@ class Runner
         m.Tables.Add(t);
         try
         {
-            m.RequestRefresh(RefreshType.Full);
+            t.RequestRefresh(RefreshType.Full);
             m.SaveChanges();
         }
         catch (Exception e)

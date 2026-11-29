@@ -10,6 +10,7 @@ import csv
 import datetime as dt
 import decimal
 import json
+import re
 import sys
 import time
 
@@ -63,16 +64,20 @@ def main():
     emit("sql:version", {"version": cur.fetchone()[0].split("\n")[0].strip()})
     for item in job["items"]:
         try:
-            cur.execute(item["sql"])
             sets = []
-            while True:
-                if cur.description:
-                    cols = [d[0] for d in cur.description]
-                    allrows = cur.fetchall()
-                    sets.append({"cols": cols, "rows": [[val(v) for v in r] for r in allrows[:200]],
-                                 "count": len(allrows)})
-                if not cur.nextset():
-                    break
+            # batches separated by GO lines, as in SSMS
+            for batch in re.split(r"(?im)^\s*GO\s*;?\s*$", item["sql"]):
+                if not batch.strip():
+                    continue
+                cur.execute(batch)
+                while True:
+                    if cur.description:
+                        cols = [d[0] for d in cur.description]
+                        allrows = cur.fetchall()
+                        sets.append({"cols": cols, "rows": [[val(v) for v in r] for r in allrows[:200]],
+                                     "count": len(allrows)})
+                    if not cur.nextset():
+                        break
             emit(item["id"], {"sets": sets})
         except Exception as e:  # noqa: BLE001 - report the server's message
             msg = e.args[1].decode(errors="replace") if len(e.args) > 1 and isinstance(e.args[1], bytes) else str(e)

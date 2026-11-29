@@ -16,8 +16,120 @@
  },
  "items": [
   {
-   "id": "q33c8fab91e4b1b6d",
-   "sql": "SELECT Region_ID, SUM(Sales_Amount) AS Revenue\nFROM dbo.Sales\nWHERE Order_Date >= '2025-12-01'\nGROUP BY Region_ID\nORDER BY Region_ID;"
+   "id": "q7e3aa12696b271d3",
+   "sql": "IF SCHEMA_ID('rpt') IS NULL EXEC('CREATE SCHEMA rpt');\nGO\nCREATE OR ALTER VIEW rpt.FactSales AS\nSELECT s.Sales_ID, s.Order_Date, s.Ship_Date, s.Customer_ID, s.Product_ID,\n       s.Region_ID, s.Salesperson_ID, s.Quantity, s.Discount,\n       s.Sales_Amount, s.Profit,\n       CASE WHEN r.Sales_ID IS NULL THEN 0 ELSE 1 END AS Is_Returned\nFROM dbo.Sales AS s\nLEFT JOIN (SELECT DISTINCT Sales_ID FROM dbo.Returns) AS r ON r.Sales_ID = s.Sales_ID;\nGO\nSELECT TOP (5) * FROM rpt.FactSales ORDER BY Sales_ID;\nSELECT COUNT(*) AS Rows_In_View, SUM(Is_Returned) AS Returned_Lines FROM rpt.FactSales;"
+  },
+  {
+   "id": "qea5ea74051e4c5e4",
+   "sql": "CREATE OR ALTER VIEW rpt.DimProduct AS\nSELECT Product_ID, Product_Name, Category, Subcategory, Brand, List_Price\nFROM dbo.Products;\nGO\nCREATE OR ALTER VIEW rpt.DimCustomer AS\nSELECT c.Customer_ID, c.Customer_Name, c.Segment, c.City, c.Region,\n       c.Signup_Date, c.Customer_Status\nFROM dbo.Customers AS c;\nGO\nSELECT 'DimProduct' AS View_Name, COUNT(*) AS Row_Count FROM rpt.DimProduct\nUNION ALL\nSELECT 'DimCustomer', COUNT(*) FROM rpt.DimCustomer;"
+  },
+  {
+   "id": "q199f3991d4967bba",
+   "sql": "SELECT TOP (5) Sales_ID, Order_Date, Customer_ID, Sales_Amount\nFROM dbo.Sales\nWHERE Order_Date >= '2025-12-01' AND Sales_Amount >= 500\nORDER BY Sales_Amount DESC;"
+  },
+  {
+   "id": "q4521f5d4ac6f3abf",
+   "sql": "SELECT Product_ID, Product_Name, Category, List_Price\nFROM dbo.Products\nWHERE Category IN ('Furniture', 'Accessories')\n  AND List_Price BETWEEN 100 AND 300\n  AND Product_Name LIKE 'Lumora%'\nORDER BY List_Price;"
+  },
+  {
+   "id": "q889734a4ceb20fd1",
+   "sql": "SELECT p.Category,\n       COUNT(*)                       AS Order_Lines,\n       SUM(s.Quantity)                AS Units,\n       SUM(s.Sales_Amount)            AS Revenue,\n       COUNT(DISTINCT s.Customer_ID)  AS Customers\nFROM dbo.Sales AS s\nJOIN dbo.Products AS p ON p.Product_ID = s.Product_ID\nWHERE s.Order_Date >= '2025-01-01' AND s.Order_Date < '2026-01-01'\nGROUP BY p.Category\nORDER BY Revenue DESC;"
+  },
+  {
+   "id": "qb11d48cf0fd5fc2b",
+   "sql": "SELECT Customer_ID, COUNT(*) AS Lines, SUM(Sales_Amount) AS Revenue\nFROM dbo.Sales\nWHERE YEAR(Order_Date) = 2025\nGROUP BY Customer_ID\nHAVING SUM(Sales_Amount) > 8000\nORDER BY Revenue DESC;"
+  },
+  {
+   "id": "q08b24181b1f2e767",
+   "sql": "SELECT CASE WHEN Sales_Amount >= 1000 THEN 'Large'\n            WHEN Sales_Amount >= 200  THEN 'Medium'\n            ELSE 'Small' END        AS Size_Band,\n       COUNT(*)                    AS Lines,\n       SUM(Sales_Amount)           AS Revenue\nFROM dbo.Sales\nGROUP BY CASE WHEN Sales_Amount >= 1000 THEN 'Large'\n              WHEN Sales_Amount >= 200  THEN 'Medium'\n              ELSE 'Small' END\nORDER BY Revenue DESC;"
+  },
+  {
+   "id": "qc5a80747c7741e23",
+   "sql": "SELECT p.Product_ID, p.Product_Name, COUNT(s.Sales_ID) AS Lines_2025\nFROM dbo.Products AS p\nLEFT JOIN dbo.Sales AS s\n       ON s.Product_ID = p.Product_ID\n      AND s.Order_Date >= '2025-01-01'\nGROUP BY p.Product_ID, p.Product_Name\nORDER BY Lines_2025 ASC, p.Product_ID\nOFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY;"
+  },
+  {
+   "id": "q93c29b1feb4f01c5",
+   "sql": "SELECT r.Region_Name, c.Segment,\n       SUM(s.Sales_Amount) AS Revenue,\n       SUM(s.Profit)       AS Profit\nFROM dbo.Sales AS s\nJOIN dbo.Customers AS c ON c.Customer_ID = s.Customer_ID\nJOIN dbo.Regions   AS r ON r.Region_ID   = s.Region_ID\nWHERE YEAR(s.Order_Date) = 2025\nGROUP BY r.Region_Name, c.Segment\nORDER BY r.Region_Name, c.Segment;"
+  },
+  {
+   "id": "q4661c0038636a253",
+   "sql": "WITH CustomerYear AS (\n    SELECT Customer_ID, YEAR(Order_Date) AS Yr, SUM(Sales_Amount) AS Revenue\n    FROM dbo.Sales\n    GROUP BY Customer_ID, YEAR(Order_Date)\n)\nSELECT Yr,\n       COUNT(*)                     AS Customers,\n       AVG(Revenue)                 AS Avg_Revenue_per_Customer,\n       MAX(Revenue)                 AS Best_Customer_Revenue\nFROM CustomerYear\nGROUP BY Yr\nORDER BY Yr;"
+  },
+  {
+   "id": "q05b9f3017294fccc",
+   "sql": "SELECT COUNT(*) AS Customers_Without_2025_Orders\nFROM dbo.Customers AS c\nWHERE NOT EXISTS (\n    SELECT 1 FROM dbo.Sales AS s\n    WHERE s.Customer_ID = c.Customer_ID\n      AND s.Order_Date >= '2025-01-01'\n);"
+  },
+  {
+   "id": "qe70c45496363bc1e",
+   "sql": "WITH Monthly AS (\n    SELECT DATEFROMPARTS(YEAR(Order_Date), MONTH(Order_Date), 1) AS Month_Start,\n           SUM(Sales_Amount) AS Revenue\n    FROM dbo.Sales\n    WHERE Order_Date >= '2025-01-01'\n    GROUP BY DATEFROMPARTS(YEAR(Order_Date), MONTH(Order_Date), 1)\n)\nSELECT Month_Start, Revenue,\n       SUM(Revenue) OVER (ORDER BY Month_Start ROWS UNBOUNDED PRECEDING) AS Revenue_YTD,\n       Revenue / SUM(Revenue) OVER ()                                    AS Share_of_Year\nFROM Monthly\nORDER BY Month_Start;"
+  },
+  {
+   "id": "q58e81a7fe0f827fe",
+   "sql": "WITH ProductRevenue AS (\n    SELECT p.Category, p.Product_Name, SUM(s.Sales_Amount) AS Revenue\n    FROM dbo.Sales AS s JOIN dbo.Products AS p ON p.Product_ID = s.Product_ID\n    WHERE YEAR(s.Order_Date) = 2025\n    GROUP BY p.Category, p.Product_Name\n)\nSELECT Category, Product_Name, Revenue,\n       ROW_NUMBER() OVER (PARTITION BY Category ORDER BY Revenue DESC) AS Rank_In_Category\nFROM ProductRevenue\nORDER BY Category, Rank_In_Category\nOFFSET 0 ROWS FETCH NEXT 8 ROWS ONLY;"
+  },
+  {
+   "id": "q0209d588b0efa426",
+   "sql": "WITH Ranked AS (\n    SELECT p.Category, p.Product_Name, SUM(s.Sales_Amount) AS Revenue,\n           RANK() OVER (PARTITION BY p.Category ORDER BY SUM(s.Sales_Amount) DESC) AS Rnk\n    FROM dbo.Sales AS s JOIN dbo.Products AS p ON p.Product_ID = s.Product_ID\n    GROUP BY p.Category, p.Product_Name\n)\nSELECT Category, Product_Name, Revenue\nFROM Ranked\nWHERE Rnk = 1\nORDER BY Revenue DESC;"
+  },
+  {
+   "id": "qe2edbcee4202dec6",
+   "sql": "WITH Yearly AS (\n    SELECT YEAR(Order_Date) AS Yr, SUM(Sales_Amount) AS Revenue\n    FROM dbo.Sales GROUP BY YEAR(Order_Date)\n)\nSELECT Yr, Revenue,\n       LAG(Revenue) OVER (ORDER BY Yr)                                   AS Revenue_LY,\n       (Revenue - LAG(Revenue) OVER (ORDER BY Yr)) / LAG(Revenue) OVER (ORDER BY Yr) AS YoY\nFROM Yearly\nORDER BY Yr;"
+  },
+  {
+   "id": "qdcf24aecbb783ec7",
+   "sql": "WITH Monthly AS (\n    SELECT DATEFROMPARTS(YEAR(Order_Date), MONTH(Order_Date), 1) AS M, SUM(Sales_Amount) AS Revenue\n    FROM dbo.Sales GROUP BY DATEFROMPARTS(YEAR(Order_Date), MONTH(Order_Date), 1)\n)\nSELECT M, Revenue,\n       AVG(Revenue) OVER (ORDER BY M ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS Avg_3M\nFROM Monthly\nWHERE M >= '2025-07-01'\nORDER BY M;"
+  },
+  {
+   "id": "qf7ae439c84d646df",
+   "sql": "SELECT COUNT(*) AS Lines_2025_Range,\n       (SELECT COUNT(*) FROM dbo.Sales WHERE YEAR(Order_Date) = 2025) AS Lines_2025_Year_Function\nFROM dbo.Sales\nWHERE Order_Date >= '2025-01-01' AND Order_Date < '2026-01-01';"
+  },
+  {
+   "id": "q4525c6df679dcaed",
+   "sql": "WITH Dates AS (\n    SELECT CAST('2025-01-01' AS DATE) AS [Date]\n    UNION ALL\n    SELECT DATEADD(DAY, 1, [Date]) FROM Dates WHERE [Date] < '2025-12-31'\n)\nSELECT COUNT(*) AS Days,\n       SUM(CASE WHEN DATEPART(WEEKDAY, [Date]) IN (1, 7) THEN 1 ELSE 0 END) AS Weekend_Days,\n       MIN([Date]) AS First_Day, MAX([Date]) AS Last_Day\nFROM Dates\nOPTION (MAXRECURSION 0);"
+  },
+  {
+   "id": "q8db26b5de9ca43fd",
+   "sql": "SELECT Customer_Name, City, COUNT(*) AS Copies\nFROM dbo.Customers\nGROUP BY Customer_Name, City\nHAVING COUNT(*) > 1\nORDER BY Copies DESC, Customer_Name;"
+  },
+  {
+   "id": "q6ee49dd36a32e107",
+   "sql": "SELECT\n    SUM(CASE WHEN Ship_Date IS NULL THEN 1 ELSE 0 END)                    AS Missing_Ship_Date,\n    SUM(CASE WHEN Ship_Date < Order_Date THEN 1 ELSE 0 END)               AS Ship_Before_Order,\n    (SELECT COUNT(*) FROM dbo.Returns AS r\n       LEFT JOIN dbo.Sales AS s ON s.Sales_ID = r.Sales_ID\n      WHERE s.Sales_ID IS NULL)                                           AS Orphan_Returns\nFROM dbo.Sales;"
+  },
+  {
+   "id": "qb13230514787b692",
+   "sql": "WITH Y2024 AS (SELECT DISTINCT Customer_ID FROM dbo.Sales WHERE YEAR(Order_Date) = 2024),\n     Y2025 AS (SELECT DISTINCT Customer_ID FROM dbo.Sales WHERE YEAR(Order_Date) = 2025)\nSELECT (SELECT COUNT(*) FROM Y2024)                                  AS Customers_2024,\n       COUNT(*)                                                      AS Retained_2025,\n       CAST(COUNT(*) AS DECIMAL(10,4)) / (SELECT COUNT(*) FROM Y2024) AS Retention\nFROM Y2024 JOIN Y2025 ON Y2025.Customer_ID = Y2024.Customer_ID;"
+  },
+  {
+   "id": "q61498881b06a6792",
+   "sql": "WITH Actuals AS (\n    SELECT DATEFROMPARTS(YEAR(s.Order_Date), MONTH(s.Order_Date), 1) AS Period,\n           s.Region_ID, p.Category AS Product_Category, SUM(s.Sales_Amount) AS Revenue\n    FROM dbo.Sales AS s JOIN dbo.Products AS p ON p.Product_ID = s.Product_ID\n    WHERE s.Order_Date >= '2025-01-01'\n    GROUP BY DATEFROMPARTS(YEAR(s.Order_Date), MONTH(s.Order_Date), 1), s.Region_ID, p.Category\n)\nSELECT t.Region_ID,\n       SUM(a.Revenue)       AS Revenue,\n       SUM(t.Sales_Target)  AS Target,\n       SUM(a.Revenue) / SUM(t.Sales_Target) AS Achievement\nFROM dbo.Targets AS t\nLEFT JOIN Actuals AS a\n       ON a.Period = t.Period AND a.Region_ID = t.Region_ID AND a.Product_Category = t.Product_Category\nWHERE t.Period >= '2025-01-01'\nGROUP BY t.Region_ID\nORDER BY t.Region_ID;"
+  },
+  {
+   "id": "qc9ef8f65c15c4532",
+   "sql": "SELECT r.Region_Name,\n       SUM(CASE WHEN s.Order_Date >= '2024-01-01' AND s.Order_Date < '2025-01-01' THEN s.Sales_Amount END) AS Revenue_2024,\n       SUM(CASE WHEN s.Order_Date >= '2025-01-01' AND s.Order_Date < '2026-01-01' THEN s.Sales_Amount END) AS Revenue_2025,\n       SUM(CASE WHEN s.Order_Date >= '2025-01-01' THEN s.Sales_Amount END)\n         / SUM(CASE WHEN s.Order_Date >= '2024-01-01' AND s.Order_Date < '2025-01-01' THEN s.Sales_Amount END) - 1 AS Growth\nFROM dbo.Sales AS s\nJOIN dbo.Regions AS r ON r.Region_ID = s.Region_ID\nGROUP BY r.Region_Name\nORDER BY Growth DESC;"
+  },
+  {
+   "id": "qa103bc3af604f990",
+   "sql": "SELECT c.Segment,\n       SUM(s.Sales_Amount)           AS Revenue,\n       COUNT(DISTINCT s.Customer_ID) AS Buying_Customers\nFROM dbo.Sales AS s\nJOIN dbo.Customers AS c ON c.Customer_ID = s.Customer_ID\nWHERE s.Order_Date >= '2025-01-01' AND s.Order_Date < '2026-01-01'\nGROUP BY c.Segment\nORDER BY c.Segment;"
+  },
+  {
+   "id": "q4e1e8c7990bcbf32",
+   "sql": "SELECT r.Region_Name, SUM(s.Sales_Amount) AS Revenue\nFROM dbo.Sales AS s JOIN dbo.Regions AS r ON r.Region_ID = s.Region_ID\nWHERE s.Order_Date >= '2025-01-01' AND s.Order_Date < '2026-01-01'\nGROUP BY r.Region_Name\nORDER BY r.Region_Name;"
+  },
+  {
+   "id": "q17350af0c592aa03",
+   "sql": "SELECT 'Orphan product keys' AS Check_Name, COUNT(*) AS Violations\nFROM dbo.Sales AS s LEFT JOIN dbo.Products AS p ON p.Product_ID = s.Product_ID\nWHERE p.Product_ID IS NULL\nUNION ALL\nSELECT 'Orphan customer keys', COUNT(*)\nFROM dbo.Sales AS s LEFT JOIN dbo.Customers AS c ON c.Customer_ID = s.Customer_ID\nWHERE c.Customer_ID IS NULL\nUNION ALL\nSELECT 'Duplicate Sales_ID', COUNT(*) - COUNT(DISTINCT Sales_ID) FROM dbo.Sales\nUNION ALL\nSELECT 'Non-positive quantity', COUNT(*) FROM dbo.Sales WHERE Quantity <= 0\nUNION ALL\nSELECT 'Shipped before ordered', COUNT(*) FROM dbo.Sales WHERE Ship_Date < Order_Date;"
+  },
+  {
+   "id": "q7a58784081976a05",
+   "sql": "SELECT YEAR(Order_Date) AS Order_Year,\n       SUM(Sales_Amount)                                          AS Gross_Revenue,\n       SUM(CASE WHEN Is_Returned = 1 THEN Sales_Amount ELSE 0 END) AS Returned_Revenue,\n       SUM(CASE WHEN Is_Returned = 0 THEN Sales_Amount ELSE 0 END) AS Net_Revenue\nFROM rpt.FactSales\nGROUP BY YEAR(Order_Date)\nORDER BY Order_Year;"
+  },
+  {
+   "id": "q73b46df3f622d4ef",
+   "sql": "SELECT COUNT(*) AS Source_Rows, SUM(Sales_Amount) AS Source_Revenue FROM rpt.FactSales;"
+  },
+  {
+   "id": "q891664eeb6eca5ad",
+   "sql": "WITH r AS (\n    SELECT c.Segment, c.Customer_Name, SUM(s.Sales_Amount) AS Revenue,\n           ROW_NUMBER() OVER (PARTITION BY c.Segment ORDER BY SUM(s.Sales_Amount) DESC) AS rn\n    FROM dbo.Sales AS s\n    JOIN dbo.Customers AS c ON c.Customer_ID = s.Customer_ID\n    WHERE s.Order_Date >= '2025-01-01' AND s.Order_Date < '2026-01-01'\n    GROUP BY c.Segment, c.Customer_Name\n)\nSELECT Segment, Customer_Name, Revenue, rn AS Rank_In_Segment\nFROM r WHERE rn <= 3\nORDER BY Segment, rn;"
   }
  ]
 }
