@@ -341,11 +341,12 @@ class Runner
             "    __V = if __R[HasError] then [#\"error\" = __R[Error][Message], reason = __R[Error][Reason]]\n" +
             "        else if Value.Is(__R[Value], type table) then\n" +
             "            [schema = Table.ToRecords(Table.Schema(__R[Value])[[Name], [TypeName]]),\n" +
-            "             rows = let __F = Table.FirstN(__R[Value], " + maxRows + "), __C = List.Transform(Table.ColumnNames(__F), (c) => let L = Table.Column(__F, c) in List.Transform(List.Positions(L), (i) => let x = try L{i} in if x[HasError] then \"Error: \" & x[Error][Message] else __Cell(x[Value]))) in if List.IsEmpty(__C) then {} else List.Zip(__C),\n" +
+            "             rows = let __F = Table.Buffer(Table.FirstN(__R[Value], " + maxRows + ")), __C = List.Transform(Table.ColumnNames(__F), (c) => let L = Table.Column(__F, c) in List.Transform(List.Positions(L), (i) => let x = try L{i} in if x[HasError] then \"Error: \" & x[Error][Message] else __Cell(x[Value]))) in if List.IsEmpty(__C) then {} else List.Zip(__C),\n" +
             "             count = Table.RowCount(__R[Value])]\n" +
             "        else [value = __Cell(__R[Value])]," +
-            "\n    __J0 = try Text.FromBinary(Json.FromValue(__V)),\n    __J = if __J0[HasError] then Text.FromBinary(Json.FromValue([#\"error\" = \"could not serialise the result: \" & __J0[Error][Message]])) else __J0[Value],\n    __Out = #table({\"Payload\"}, {{ __J }})\nin\n    __Out";
+            "\n    __J0 = try Text.FromBinary(Json.FromValue(__V)),\n    __J = if __J0[HasError] then Text.FromBinary(Json.FromValue([#\"error\" = \"could not serialise the result: \" & __J0[Error][Message]])) else __J0[Value],\n    __Out = #table({\"Idx\", \"Payload\"}, List.Transform({0 .. Number.RoundUp(Text.Length(__J) / 30000) - 1}, (k) => {k, Text.Middle(__J, k * 30000, 30000)}))\nin\n    __Out";
         var t = new Table { Name = name };
+        t.Columns.Add(new DataColumn { Name = "Idx", DataType = DataType.Int64, SourceColumn = "Idx" });
         t.Columns.Add(new DataColumn { Name = "Payload", DataType = DataType.String, SourceColumn = "Payload" });
         t.Partitions.Add(new Partition { Name = name, Source = new MPartitionSource { Expression = wrapped } });
         m.Tables.Add(t);
@@ -362,8 +363,13 @@ class Runner
         }
         string payload;
         using (var conn = Open(null, null))
-        using (var cmd = new AdomdCommand($"EVALUATE '{name}'", conn))
-        using (var r = cmd.ExecuteReader()) { r.Read(); payload = r.IsDBNull(0) ? "{\"error\":\"no payload\"}" : r.GetString(0); }
+        using (var cmd = new AdomdCommand($"EVALUATE '{name}' ORDER BY '{name}'[Idx]", conn))
+        using (var r = cmd.ExecuteReader())
+        {
+            var sb = new StringBuilder();
+            while (r.Read()) if (!r.IsDBNull(1)) sb.Append(r.GetString(1));
+            payload = sb.Length == 0 ? "{\"error\":\"no payload\"}" : sb.ToString();
+        }
         m.Tables.Remove(name);
         m.SaveChanges();
         var o = JsonNode.Parse(payload)!.AsObject();

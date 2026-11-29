@@ -14,5 +14,10 @@
   "dbo.Returns": "returns.csv",
   "dbo.Targets": "targets.csv"
  },
- "items": []
+ "items": [
+  {
+   "id": "q33c8fab91e4b1b6d",
+   "sql": "SELECT Region_ID, SUM(Sales_Amount) AS Revenue\nFROM dbo.Sales\nWHERE Order_Date >= '2025-12-01'\nGROUP BY Region_ID\nORDER BY Region_ID;"
+  }
+ ]
 }
