@@ -1,0 +1,21 @@
+name: p4-dvc
+on:
+  push:
+    branches: [book/p4-dvc]
+permissions:
+  contents: read
+jobs:
+  tour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MLFLOW_TRACKING_URI: sqlite:////tmp/mlflow-p4.db
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install dvc mlflow pandas scikit-learn pyyaml joblib
+      - run: dvc --version && python -c "import mlflow; print('mlflow', mlflow.__version__)"
+      - name: P4 tour
+        run: scripts/p4/tour.sh
