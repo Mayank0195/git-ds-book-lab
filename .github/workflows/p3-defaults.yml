@@ -1,0 +1,25 @@
+name: p3-defaults
+on:
+  push:
+    branches: [book/p3-ci]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+    working-directory: tests
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install a project tool and put it on PATH
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/bin/sh\necho "rows: $(($(wc -l < "$1") - 1))"\n' > "$RUNNER_TEMP/bin/rowcount"
+          chmod +x "$RUNNER_TEMP/bin/rowcount"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Use it in a later step
+        run: |
+          echo "working directory: $(basename "$PWD")"
+          rowcount fixtures/customers_sample.csv

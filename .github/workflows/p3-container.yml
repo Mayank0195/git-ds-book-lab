@@ -1,0 +1,17 @@
+name: p3-container
+on:
+  push:
+    branches: [book/p3-ci]
+permissions:
+  contents: read
+jobs:
+  test-in-container:
+    runs-on: ubuntu-latest
+    container: python:3.12-slim          # every step runs inside this image
+    steps:
+      - uses: actions/checkout@v7
+      - name: Environment inside the container
+        run: |
+          python --version
+          grep PRETTY_NAME /etc/os-release
+          pip install --quiet -r requirements.txt && python -m pytest -q 2>&1 | tail -n 1

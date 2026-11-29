@@ -1,0 +1,34 @@
+name: p3-dynamic-matrix
+on:
+  push:
+    branches: [book/p3-ci]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      plans: ${{ steps.list.outputs.plans }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        name: One job per plan found in the data
+        run: |
+          plans=$(cut -d, -f7 tests/fixtures/customers_sample.csv | tail -n +2 | sort -u \
+                  | jq -R . | jq -cs .)
+          echo "plans=$plans" >> "$GITHUB_OUTPUT"
+          echo "matrix: $plans"
+  per-plan:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        plan: ${{ fromJSON(needs.plan.outputs.plans) }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Churn rate for one plan
+        env:
+          PLAN: ${{ matrix.plan }}
+        run: |
+          awk -F, -v p="$PLAN" '$7 == p {n++; c += $11} END {printf "%s: %d customers, churn %.3f\n", p, n, c / n}' \
+            tests/fixtures/customers_sample.csv

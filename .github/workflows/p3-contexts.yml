@@ -1,0 +1,19 @@
+name: p3-contexts
+on:
+  push:
+    branches: [book/p3-ci]
+permissions:
+  contents: read
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Selected context values
+        env:
+          GH: ${{ toJSON(github) }}
+          RUNNER_CTX: ${{ toJSON(runner) }}
+        run: |
+          echo "$GH" | jq -r '"event=\(.event_name) ref=\(.ref) actor=\(.actor) run=\(.run_number) attempt=\(.run_attempt)"'
+          echo "$GH" | jq -r '"keys in github context: \(keys | length)"'
+          echo "$RUNNER_CTX" | jq -r '"runner: \(.os) \(.arch) \(.environment)"'
+          echo "the token is not printed: ${#GITHUB_TOKEN} characters in env? -> ${GITHUB_TOKEN:+yes}${GITHUB_TOKEN:-no}"
