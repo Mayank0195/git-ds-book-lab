@@ -1,0 +1,4 @@
+requests==2.25.0
+pyyaml==5.3
+jinja2==2.11.2
+scikit-learn==1.5.0

@@ -1,0 +1,55 @@
+name: p6-scan
+on:
+  push:
+    branches: [book/p6-security]
+permissions:
+  contents: read
+jobs:
+  bandit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet bandit
+      - name: Bandit
+        run: |
+          python3 -m bandit -q -r scripts/p6 -f custom \
+            --msg-template "{relpath}:{line} {test_id} [{severity}] {msg}" || true
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet pip-audit
+      - name: pip-audit of old pins
+        run: |
+          python3 -m pip_audit --no-deps --disable-pip -r requirements-old.txt \
+            --progress-spinner off -f columns || echo "pip-audit exit status: $?"
+  sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: SBOM with Syft
+        run: |
+          docker run --rm -v "$PWD:/src" anchore/syft:v1.57.2 dir:/src -q -o spdx-json > sbom.spdx.json
+          jq -r '"SPDX \(.spdxVersion), \(.packages | length) packages"' sbom.spdx.json
+          jq -r '.packages[] | select(.name == "pandas" or .name == "scikit-learn" or .name == "requests")
+                 | "\(.name) \(.versionInfo)"' sbom.spdx.json | sort -u
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sbom
+          path: sbom.spdx.json
+  zizmor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet zizmor==1.33.1
+      - name: Audit the workflows
+        run: |
+          zizmor --no-progress --offline .github/workflows/p6-*.yml || echo "zizmor exit status: $?"
