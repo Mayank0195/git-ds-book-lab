@@ -76,7 +76,7 @@ class Runner
                     // credentials indefinitely, so these run last, each with a time limit
                     var task = System.Threading.Tasks.Task.Run(() =>
                     {
-                        try { return RunM((string)item["expr"]!, (int?)item["rows"] ?? 50); }
+                        try { return RunM((string)item["expr"]!, (int?)item["rows"] ?? 50, true); }
                         catch (Exception e) { return new JsonObject { ["error"] = Clean(e.Message) }; }
                     });
                     if (task.Wait(TimeSpan.FromSeconds(90))) Emit(id, task.Result);
@@ -378,7 +378,7 @@ class Runner
     }
 
     static int mCounter = 0;
-    static JsonObject RunM(string expr, int maxRows)
+    static JsonObject RunM(string expr, int maxRows, bool wholeModel = false)
     {
         var m = db.Model;
         string name = "__m_" + (++mCounter);
@@ -403,7 +403,7 @@ class Runner
         m.Tables.Add(t);
         try
         {
-            t.RequestRefresh(RefreshType.Full);
+            if (wholeModel) m.RequestRefresh(RefreshType.Full); else t.RequestRefresh(RefreshType.Full);
             m.SaveChanges();
         }
         catch (Exception e)
