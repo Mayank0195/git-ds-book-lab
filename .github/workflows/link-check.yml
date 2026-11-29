@@ -1,0 +1,17 @@
+name: link-check
+on:
+  push:
+    branches: [book/link-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check every link
+        run: |
+          while read -r url; do
+            code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 20 -A "Mozilla/5.0 link-check" "$url")
+            echo "$code $url"
+          done < links.txt
