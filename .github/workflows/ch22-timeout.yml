@@ -1,0 +1,22 @@
+name: ch22-timeout
+on:
+  push:
+    branches: [book/ch22-more]
+permissions:
+  contents: read
+jobs:
+  slow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: A step that hangs
+        timeout-minutes: 1
+        run: sleep 300
+      - name: Only on success
+        run: echo "not printed"
+      - name: Notify on failure
+        if: failure()
+        run: echo "an earlier step failed or timed out"
+      - name: Clean up
+        if: always()
+        run: echo "clean-up runs whatever happened"

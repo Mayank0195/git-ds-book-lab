@@ -1,0 +1,17 @@
+name: ch22-vars
+on:
+  push:
+    branches: [book/ch22-more]
+permissions:
+  contents: read
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    env:
+      THRESHOLD: ${{ vars.CHURN_THRESHOLD || '0.5' }}
+      UNSET: ${{ vars.NOT_DEFINED || 'fallback' }}
+    steps:
+      - name: Read configuration variables
+        run: |
+          echo "threshold=$THRESHOLD"
+          echo "undefined variable gives '$UNSET'"

@@ -1,0 +1,12 @@
+name: ch22-paths
+on:
+  push:
+    branches: [book/ch22-more]
+    paths: ["src/**", "requirements.txt"]
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "code changed - training would start here"

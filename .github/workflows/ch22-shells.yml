@@ -1,0 +1,22 @@
+name: ch22-shells
+on:
+  push:
+    branches: [book/ch22-more]
+permissions:
+  contents: read
+jobs:
+  shells:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Python as the shell of a step
+        shell: python
+        run: |
+          import csv, platform
+          rows = list(csv.DictReader(open("tests/fixtures/customers_sample.csv")))
+          churn = sum(r["churned"] == "1" for r in rows) / len(rows)
+          print(f"python {platform.python_version()}: {len(rows)} rows, churn {churn:.3f}")
+      - name: A step in a subdirectory
+        working-directory: tests/fixtures
+        run: |
+          echo "in $(basename "$PWD"): $(ls | tr '\n' ' ')"
