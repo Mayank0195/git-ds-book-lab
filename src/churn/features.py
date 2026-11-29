@@ -10,3 +10,4 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     X["tickets_per_year"] = df["support_tickets"] / (df["tenure_months"] / 12 + 1)
     plans = pd.get_dummies(df["plan"], prefix="plan", dtype=int)
     return pd.concat([X, plans], axis=1)
+# tenure in months
