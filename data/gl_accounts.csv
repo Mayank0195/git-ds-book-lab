@@ -1,0 +1,9 @@
+Account_ID,Account_Name,Account_Type
+4000,Product Revenue,Revenue
+4100,Service Revenue,Revenue
+5000,Cost of Goods Sold,COGS
+6000,Salaries,Operating Expense
+6100,Rent,Operating Expense
+6200,Marketing,Operating Expense
+6300,Software,Operating Expense
+6400,Travel,Operating Expense

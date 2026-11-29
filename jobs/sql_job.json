@@ -1,25 +1,23 @@
 {
  "database": "RetailDB",
  "setup": [
-  "IF DB_ID('RetailDB') IS NOT NULL DROP DATABASE RetailDB",
-  "CREATE DATABASE RetailDB",
-  "USE RetailDB; CREATE TABLE dbo.Sales (Sales_ID INT PRIMARY KEY, Customer_ID VARCHAR(10), Order_Date DATE, Amount DECIMAL(10,2))"
+  "IF DB_ID('RetailDB') IS NOT NULL DROP DATABASE RetailDB;",
+  "CREATE DATABASE RetailDB;",
+  "USE RetailDB;\nCREATE TABLE dbo.Regions (\n    Region_ID      CHAR(3)       NOT NULL PRIMARY KEY,\n    Region_Name    VARCHAR(30)   NOT NULL,\n    Headquarters   VARCHAR(40)   NOT NULL,\n    Manager_Email  VARCHAR(80)   NOT NULL\n);\nCREATE TABLE dbo.Salespeople (\n    Salesperson_ID    CHAR(4)      NOT NULL PRIMARY KEY,\n    Salesperson_Name  VARCHAR(60)  NOT NULL,\n    Region_ID         CHAR(3)      NOT NULL REFERENCES dbo.Regions (Region_ID),\n    Hire_Date         DATE         NOT NULL\n);\nCREATE TABLE dbo.Customers (\n    Customer_ID      CHAR(5)      NOT NULL PRIMARY KEY,\n    Customer_Name    VARCHAR(60)  NOT NULL,\n    Segment          VARCHAR(20)  NOT NULL,\n    City             VARCHAR(40)  NOT NULL,\n    Region           VARCHAR(30)  NOT NULL,\n    Signup_Date      DATE         NOT NULL,\n    Customer_Status  VARCHAR(10)  NOT NULL\n);\nCREATE TABLE dbo.Products (\n    Product_ID    CHAR(4)        NOT NULL PRIMARY KEY,\n    Product_Name  VARCHAR(60)    NOT NULL,\n    Category      VARCHAR(30)    NOT NULL,\n    Subcategory   VARCHAR(30)    NOT NULL,\n    Brand         VARCHAR(30)    NOT NULL,\n    Unit_Cost     DECIMAL(10, 2) NOT NULL,\n    List_Price    DECIMAL(10, 2) NOT NULL\n);\nCREATE TABLE dbo.Sales (\n    Sales_ID        CHAR(7)        NOT NULL PRIMARY KEY,\n    Order_Date      DATE           NOT NULL,\n    Ship_Date       DATE           NULL,\n    Customer_ID     CHAR(5)        NOT NULL REFERENCES dbo.Customers (Customer_ID),\n    Product_ID      CHAR(4)        NOT NULL REFERENCES dbo.Products (Product_ID),\n    Region_ID       CHAR(3)        NOT NULL REFERENCES dbo.Regions (Region_ID),\n    Salesperson_ID  CHAR(4)        NOT NULL REFERENCES dbo.Salespeople (Salesperson_ID),\n    Quantity        INT            NOT NULL,\n    Unit_Price      DECIMAL(10, 2) NOT NULL,\n    Discount        DECIMAL(4, 2)  NOT NULL,\n    Cost            DECIMAL(12, 2) NOT NULL,\n    Sales_Amount    DECIMAL(12, 2) NOT NULL,\n    Profit          DECIMAL(12, 2) NOT NULL\n);\nCREATE TABLE dbo.Returns (\n    Return_ID      CHAR(7)      NOT NULL PRIMARY KEY,\n    Sales_ID       CHAR(7)      NOT NULL REFERENCES dbo.Sales (Sales_ID),\n    Return_Date    DATE         NOT NULL,\n    Return_Reason  VARCHAR(30)  NOT NULL\n);\nCREATE TABLE dbo.Targets (\n    Period            DATE           NOT NULL,\n    Region_ID         CHAR(3)        NOT NULL REFERENCES dbo.Regions (Region_ID),\n    Product_Category  VARCHAR(30)    NOT NULL,\n    Sales_Target      DECIMAL(12, 2) NOT NULL,\n    Budget_Amount     DECIMAL(12, 2) NOT NULL,\n    PRIMARY KEY (Period, Region_ID, Product_Category)\n);"
  ],
  "loads": {
-  "dbo.Sales": "sales.csv"
+  "dbo.Regions": "regions.csv",
+  "dbo.Salespeople": "salespeople.csv",
+  "dbo.Customers": "customers.csv",
+  "dbo.Products": "products.csv",
+  "dbo.Sales": "sales.csv",
+  "dbo.Returns": "returns.csv",
+  "dbo.Targets": "targets.csv"
  },
  "items": [
   {
-   "id": "s1",
-   "sql": "SELECT Customer_ID, SUM(Amount) AS Total FROM dbo.Sales GROUP BY Customer_ID ORDER BY Customer_ID"
-  },
-  {
-   "id": "s2",
-   "sql": "SELECT Sales_ID, Amount, SUM(Amount) OVER (ORDER BY Order_Date) AS Running FROM dbo.Sales"
-  },
-  {
-   "id": "s3",
-   "sql": "SELECT nope FROM dbo.Sales"
+   "id": "q7dec527b0e31cf2f",
+   "sql": "SELECT TOP 3 c.Segment, COUNT(*) AS Orders, SUM(s.Sales_Amount) AS Revenue\nFROM dbo.Sales AS s JOIN dbo.Customers AS c ON c.Customer_ID = s.Customer_ID\nGROUP BY c.Segment ORDER BY Revenue DESC;"
   }
  ]
 }

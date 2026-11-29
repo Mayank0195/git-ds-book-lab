@@ -1,0 +1,32 @@
+Customer_ID,Customer_Name,Segment,City,Region,Signup_Date,Customer_Status
+C0001,Hugo Lewis,corporate,New York,East,2023-08-18,Active
+C0002,Jonas Rao,Corp.,Chicago,Central,2022-03-29,Active
+C0003,Daniel Gupta, Consumer,Atlanta,South,2022-07-03,Active
+C0004,Nisha Das,Consumer,,West,2024-03-26,Active
+C0005,  IVAN SHARMA,Consumer,Portland,North,2025-07-08,Active
+C0006,Vikram Smith,Corporate,Baltimore,north,2023-12-12,Active
+C0007,Nisha Das,Consumer,Minneapolis,Central,not known,Active
+C0008,Hugo Lopez,Consumer,Atlanta,South,2024-02-14,Active
+C0009,Ines Lopez,Small Business,Los Angeles,West,2023-09-25,Inactive
+C0010,Ivan Mehta,Consumer,Providence,North,2024-05-03,Active
+C0011,Noah Nair,Corporate,Baltimore,East,2021-08-06,Active
+C0012,Mia Miller,Consumer,Chicago,Central,2025-08-28,Active
+C0013,Daniel Lopez,Consumer,Nashville,South,2021-07-03,Inactive
+C0014,Nora Young,Consumer,Seattle,West,2023-01-02,Active
+C0015,Rohan Davis,Consumer,Boston,North,2025-02-03,Active
+C0016,Olivia Young,Consumer,Baltimore,East,2024-01-05,Active
+C0017,Ravi Singh,Corporate,Chicago,Central,2024-05-30,Active
+C0018,Olivia Rao,Corporate,Nashville,South,2025-03-02,Inactive
+C0019,Nisha Lewis,Corporate,Seattle,West,2023-05-27,Active
+C0020,Emma Lewis,Small Business,Portland,North,2022-01-31,Active
+C0021,Ravi Rao,Consumer,Baltimore,East,2025-05-15,Active
+C0022,Rohan Garcia,Corporate,Minneapolis,Central,2022-02-01,Active
+C0023,Rohan Iyer,Corporate,Miami,South,2021-12-25,Active
+C0024,Nisha Garcia,Consumer,Los Angeles,West,2025-12-17,Inactive
+C0025,Meera Das,Corporate,Providence,North,2021-12-26,Active
+C0026,Lucas Smith,Corporate,New York,East,2024-05-17,Active
+C0027,Leah Garcia,Corporate,Minneapolis,Central,2024-12-17,Active
+C0028,Omar Khan,Consumer,Nashville,South,2025-12-17,Active
+C0029,Daniel Smith,Small Business,Los Angeles,West,2022-10-17,Active
+C0030,Asha Clark,Consumer,Hartford,North,2022-05-16,Inactive
+C0008,Hugo Lopez,Consumer,Unknown,South,2024-02-14,Active

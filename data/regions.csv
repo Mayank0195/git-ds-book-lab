@@ -1,0 +1,6 @@
+Region_ID,Region_Name,Headquarters,Manager_Email
+R01,North,Boston,north.manager@asterretail.example
+R02,South,Atlanta,south.manager@asterretail.example
+R03,East,New York,east.manager@asterretail.example
+R04,West,Seattle,west.manager@asterretail.example
+R05,Central,Chicago,central.manager@asterretail.example

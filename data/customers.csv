@@ -1,4 +1,401 @@
-Customer_ID,Customer_Name,Region,Email
-C1,Asha, North ,asha@contoso.example
-C2,Ravi,South,ravi@contoso.example
-C3,Meera,north,meera@contoso.example
+Customer_ID,Customer_Name,Segment,City,Region,Signup_Date,Customer_Status
+C0001,Hugo Lewis,Consumer,New York,East,2023-08-18,Active
+C0002,Jonas Rao,Corporate,Chicago,Central,2022-03-29,Active
+C0003,Daniel Gupta,Small Business,Atlanta,South,2022-07-03,Active
+C0004,Nisha Das,Consumer,Seattle,West,2024-03-26,Active
+C0005,Ivan Sharma,Consumer,Portland,North,2025-07-08,Active
+C0006,Vikram Smith,Corporate,Baltimore,East,2023-12-12,Active
+C0007,Nisha Das,Consumer,Minneapolis,Central,2025-07-31,Active
+C0008,Hugo Lopez,Consumer,Atlanta,South,2024-02-14,Active
+C0009,Ines Lopez,Small Business,Los Angeles,West,2023-09-25,Inactive
+C0010,Ivan Mehta,Consumer,Providence,North,2024-05-03,Active
+C0011,Noah Nair,Corporate,Baltimore,East,2021-08-06,Active
+C0012,Mia Miller,Consumer,Chicago,Central,2025-08-28,Active
+C0013,Daniel Lopez,Consumer,Nashville,South,2021-07-03,Inactive
+C0014,Nora Young,Consumer,Seattle,West,2023-01-02,Active
+C0015,Rohan Davis,Consumer,Boston,North,2025-02-03,Active
+C0016,Olivia Young,Consumer,Baltimore,East,2024-01-05,Active
+C0017,Ravi Singh,Corporate,Chicago,Central,2024-05-30,Active
+C0018,Olivia Rao,Corporate,Nashville,South,2025-03-02,Inactive
+C0019,Nisha Lewis,Corporate,Seattle,West,2023-05-27,Active
+C0020,Emma Lewis,Small Business,Portland,North,2022-01-31,Active
+C0021,Ravi Rao,Consumer,Baltimore,East,2025-05-15,Active
+C0022,Rohan Garcia,Corporate,Minneapolis,Central,2022-02-01,Active
+C0023,Rohan Iyer,Corporate,Miami,South,2021-12-25,Active
+C0024,Nisha Garcia,Consumer,Los Angeles,West,2025-12-17,Inactive
+C0025,Meera Das,Corporate,Providence,North,2021-12-26,Active
+C0026,Lucas Smith,Corporate,New York,East,2024-05-17,Active
+C0027,Leah Garcia,Corporate,Minneapolis,Central,2024-12-17,Active
+C0028,Omar Khan,Consumer,Nashville,South,2025-12-17,Active
+C0029,Daniel Smith,Small Business,Los Angeles,West,2022-10-17,Active
+C0030,Asha Clark,Consumer,Hartford,North,2022-05-16,Inactive
+C0031,Arjun Das,Consumer,Baltimore,East,2021-08-25,Active
+C0032,Lucas Iyer,Corporate,Minneapolis,Central,2025-11-17,Active
+C0033,Liam Das,Consumer,Atlanta,South,2022-07-22,Active
+C0034,Sara Clark,Corporate,San Francisco,West,2023-10-27,Active
+C0035,Hugo Rao,Consumer,Hartford,North,2024-08-28,Inactive
+C0036,Mateo Patel,Consumer,Newark,East,2021-09-21,Inactive
+C0037,Noah Davis,Corporate,Chicago,Central,2021-05-17,Active
+C0038,Priya Young,Corporate,Atlanta,South,2022-11-01,Active
+C0039,Hugo Khan,Corporate,San Diego,West,2024-12-12,Active
+C0040,Grace Rao,Consumer,Portland,North,2024-10-20,Active
+C0041,Omar Iyer,Corporate,New York,East,2024-03-28,Active
+C0042,Kiara Sharma,Consumer,Chicago,Central,2025-04-25,Active
+C0043,Liam Lewis,Corporate,Charlotte,South,2022-11-22,Active
+C0044,Omar Miller,Small Business,San Diego,West,2024-11-17,Active
+C0045,Asha Mehta,Consumer,Boston,North,2023-08-22,Active
+C0046,Ines Davis,Consumer,New York,East,2022-03-14,Active
+C0047,Sara Rao,Consumer,Chicago,Central,2025-06-28,Active
+C0048,Omar Gupta,Corporate,Charlotte,South,2023-06-10,Active
+C0049,Olivia Lopez,Corporate,Seattle,West,2023-11-18,Active
+C0050,Grace Wilson,Small Business,Hartford,North,2025-06-05,Active
+C0051,Grace Khan,Consumer,Philadelphia,East,2022-03-18,Inactive
+C0052,Arjun Smith,Corporate,Dallas,Central,2024-05-28,Active
+C0053,Arjun Wilson,Consumer,Atlanta,South,2022-03-07,Inactive
+C0054,Liam Young,Consumer,Seattle,West,2024-12-17,Active
+C0055,Lucas Patel,Small Business,Portland,North,2023-02-07,Active
+C0056,Omar Clark,Consumer,Newark,East,2023-12-03,Active
+C0057,Nisha Wilson,Corporate,Chicago,Central,2021-08-04,Active
+C0058,Hugo Patel,Small Business,Miami,South,2022-06-21,Active
+C0059,Vikram Young,Consumer,Los Angeles,West,2024-05-11,Inactive
+C0060,Vikram Davis,Small Business,Portland,North,2025-07-10,Inactive
+C0061,Vikram Rao,Consumer,Newark,East,2024-07-26,Active
+C0062,Ananya Davis,Corporate,Chicago,Central,2022-03-31,Active
+C0063,Grace Rao,Consumer,Nashville,South,2023-02-02,Active
+C0064,Nisha Singh,Corporate,San Diego,West,2023-07-21,Active
+C0065,Noah Davis,Consumer,Portland,North,2023-04-13,Active
+C0066,Noah Iyer,Consumer,Philadelphia,East,2025-11-02,Inactive
+C0067,Mia Sharma,Small Business,Chicago,Central,2025-10-26,Active
+C0068,Ananya Iyer,Corporate,Atlanta,South,2024-05-05,Active
+C0069,Kiara Clark,Small Business,San Francisco,West,2023-01-26,Active
+C0070,Mateo Miller,Small Business,Boston,North,2023-10-03,Active
+C0071,Kiara Garcia,Consumer,New York,East,2024-04-02,Active
+C0072,Nisha Mehta,Consumer,Denver,Central,2024-04-13,Active
+C0073,Asha Das,Consumer,Atlanta,South,2023-02-19,Active
+C0074,Lucas Singh,Small Business,Los Angeles,West,2024-04-07,Active
+C0075,Meera Singh,Corporate,Providence,North,2022-05-17,Active
+C0076,Vikram Nair,Consumer,Baltimore,East,2023-04-10,Active
+C0077,Arjun Gupta,Corporate,Chicago,Central,2021-02-04,Active
+C0078,Emma Singh,Small Business,Nashville,South,2022-11-10,Active
+C0079,Ethan Smith,Consumer,San Francisco,West,2022-04-05,Active
+C0080,Rohan Smith,Small Business,Providence,North,2022-11-17,Active
+C0081,Ethan Clark,Corporate,Philadelphia,East,2024-11-13,Active
+C0082,Olivia Singh,Corporate,Minneapolis,Central,2025-01-13,Active
+C0083,Kabir Nair,Corporate,Atlanta,South,2025-12-08,Active
+C0084,Mateo Wilson,Small Business,Seattle,West,2024-08-31,Active
+C0085,Kabir Iyer,Small Business,Hartford,North,2025-10-27,Active
+C0086,Ethan Brown,Corporate,New York,East,2021-04-18,Active
+C0087,Mia Smith,Corporate,Dallas,Central,2023-06-15,Active
+C0088,Kiara Gupta,Consumer,Charlotte,South,2025-03-14,Active
+C0089,Mia Smith,Corporate,San Diego,West,2025-08-03,Active
+C0090,Kabir Smith,Consumer,Portland,North,2024-10-05,Inactive
+C0091,Zara Mehta,Corporate,New York,East,2023-12-22,Active
+C0092,Mateo Young,Corporate,Chicago,Central,2024-04-12,Active
+C0093,Nora Singh,Corporate,Nashville,South,2023-10-16,Active
+C0094,Kabir Das,Consumer,San Diego,West,2024-09-08,Active
+C0095,Arjun Sharma,Corporate,Portland,North,2025-07-22,Inactive
+C0096,Vikram Lewis,Consumer,Philadelphia,East,2025-12-09,Active
+C0097,Nora Lopez,Corporate,Chicago,Central,2025-01-09,Inactive
+C0098,Asha Garcia,Corporate,Miami,South,2022-02-17,Active
+C0099,Meera Wilson,Consumer,San Diego,West,2022-02-17,Active
+C0100,Lucas Patel,Consumer,Providence,North,2021-06-23,Active
+C0101,Olivia Sharma,Consumer,New York,East,2022-01-28,Active
+C0102,Hugo Miller,Consumer,Dallas,Central,2022-04-14,Active
+C0103,Asha Khan,Corporate,Nashville,South,2024-09-12,Active
+C0104,Zara Khan,Consumer,Los Angeles,West,2021-04-06,Active
+C0105,Emma Iyer,Corporate,Providence,North,2025-08-16,Active
+C0106,Mateo Miller,Corporate,Newark,East,2025-07-25,Active
+C0107,Grace Iyer,Small Business,Dallas,Central,2021-11-09,Active
+C0108,Leah Khan,Consumer,Miami,South,2024-09-15,Inactive
+C0109,Daniel Patel,Consumer,Seattle,West,2023-09-03,Active
+C0110,Lucas Das,Consumer,Providence,North,2023-06-21,Active
+C0111,Liam Nair,Consumer,Baltimore,East,2025-08-07,Active
+C0112,Kabir Das,Consumer,Minneapolis,Central,2021-06-21,Active
+C0113,Grace Rao,Consumer,Charlotte,South,2025-12-29,Active
+C0114,Ethan Brown,Consumer,Los Angeles,West,2025-07-30,Active
+C0115,Liam Patel,Small Business,Boston,North,2023-08-17,Active
+C0116,Asha Nair,Corporate,Baltimore,East,2022-04-12,Active
+C0117,Vikram Smith,Small Business,Minneapolis,Central,2024-11-30,Active
+C0118,Leah Khan,Consumer,Charlotte,South,2023-05-20,Active
+C0119,Ananya Das,Consumer,Seattle,West,2025-01-04,Active
+C0120,Nisha Patel,Corporate,Portland,North,2021-09-20,Inactive
+C0121,Vikram Smith,Small Business,New York,East,2025-11-29,Active
+C0122,Kabir Khan,Consumer,Minneapolis,Central,2021-08-21,Active
+C0123,Nisha Brown,Consumer,Miami,South,2021-03-08,Active
+C0124,Leah Das,Consumer,San Diego,West,2022-12-22,Active
+C0125,Emma Iyer,Small Business,Hartford,North,2025-10-17,Inactive
+C0126,Ines Khan,Small Business,New York,East,2024-07-02,Active
+C0127,Jonas Gupta,Small Business,Dallas,Central,2021-10-08,Active
+C0128,Liam Smith,Corporate,Charlotte,South,2024-06-02,Active
+C0129,Hugo Davis,Consumer,Seattle,West,2023-11-02,Active
+C0130,Ananya Smith,Corporate,Boston,North,2021-02-17,Inactive
+C0131,Kiara Wilson,Corporate,Philadelphia,East,2025-06-03,Active
+C0132,Ananya Sharma,Consumer,Dallas,Central,2025-05-29,Active
+C0133,Ivan Nair,Consumer,Miami,South,2022-08-06,Active
+C0134,Ananya Garcia,Consumer,Los Angeles,West,2024-03-28,Active
+C0135,Jonas Wilson,Consumer,Providence,North,2022-01-02,Inactive
+C0136,Noah Wilson,Corporate,Newark,East,2025-03-05,Active
+C0137,Kiara Miller,Small Business,Dallas,Central,2024-04-26,Active
+C0138,Liam Gupta,Consumer,Atlanta,South,2021-06-24,Inactive
+C0139,Daniel Wilson,Small Business,Seattle,West,2022-08-06,Active
+C0140,Hugo Singh,Consumer,Portland,North,2025-01-02,Active
+C0141,Olivia Young,Consumer,Newark,East,2024-11-21,Active
+C0142,Ravi Clark,Consumer,Dallas,Central,2023-05-31,Active
+C0143,Rohan Davis,Corporate,Atlanta,South,2024-12-03,Inactive
+C0144,Omar Mehta,Consumer,Los Angeles,West,2023-06-19,Active
+C0145,Lucas Singh,Consumer,Boston,North,2025-07-20,Inactive
+C0146,Emma Garcia,Small Business,Baltimore,East,2021-10-30,Active
+C0147,Kiara Nair,Consumer,Minneapolis,Central,2021-05-18,Active
+C0148,Kabir Garcia,Consumer,Atlanta,South,2022-09-16,Active
+C0149,Vikram Das,Consumer,San Francisco,West,2025-01-12,Active
+C0150,Emma Das,Consumer,Portland,North,2021-07-02,Active
+C0151,Nora Miller,Small Business,Philadelphia,East,2024-03-11,Active
+C0152,Nisha Khan,Corporate,Minneapolis,Central,2021-07-18,Active
+C0153,Kiara Clark,Small Business,Nashville,South,2023-07-07,Active
+C0154,Emma Smith,Consumer,San Francisco,West,2022-07-23,Active
+C0155,Leah Wilson,Small Business,Hartford,North,2025-05-12,Active
+C0156,Kiara Mehta,Small Business,New York,East,2024-12-06,Active
+C0157,Olivia Mehta,Consumer,Dallas,Central,2024-02-07,Active
+C0158,Leah Das,Consumer,Charlotte,South,2021-12-07,Active
+C0159,Ananya Miller,Corporate,San Francisco,West,2023-08-07,Active
+C0160,Vikram Smith,Corporate,Boston,North,2023-04-14,Active
+C0161,Liam Lewis,Corporate,Philadelphia,East,2023-05-27,Active
+C0162,Rohan Sharma,Corporate,Denver,Central,2021-01-31,Active
+C0163,Asha Sharma,Corporate,Nashville,South,2023-08-15,Active
+C0164,Jonas Nair,Corporate,Los Angeles,West,2024-04-20,Active
+C0165,Liam Young,Consumer,Hartford,North,2021-04-25,Active
+C0166,Hugo Rao,Corporate,Philadelphia,East,2024-05-25,Active
+C0167,Ravi Iyer,Small Business,Denver,Central,2025-08-09,Active
+C0168,Noah Smith,Consumer,Atlanta,South,2023-08-27,Active
+C0169,Daniel Das,Consumer,Seattle,West,2023-04-07,Active
+C0170,Nora Davis,Small Business,Hartford,North,2022-06-27,Active
+C0171,Omar Nair,Corporate,New York,East,2025-09-10,Active
+C0172,Ananya Nair,Consumer,Dallas,Central,2023-02-04,Active
+C0173,Kiara Das,Consumer,Charlotte,South,2021-03-29,Active
+C0174,Ravi Clark,Small Business,San Francisco,West,2024-10-12,Active
+C0175,Kabir Miller,Consumer,Providence,North,2025-08-18,Active
+C0176,Ines Lopez,Consumer,Baltimore,East,2023-02-08,Active
+C0177,Ivan Miller,Corporate,Dallas,Central,2025-01-14,Active
+C0178,Emma Rao,Corporate,Miami,South,2025-11-19,Active
+C0179,Kiara Wilson,Consumer,San Francisco,West,2024-05-06,Active
+C0180,Vikram Das,Consumer,Portland,North,2025-02-23,Active
+C0181,Kiara Rao,Corporate,Philadelphia,East,2023-10-18,Active
+C0182,Ananya Gupta,Consumer,Minneapolis,Central,2023-12-01,Active
+C0183,Asha Gupta,Corporate,Atlanta,South,2024-09-06,Active
+C0184,Daniel Das,Consumer,San Diego,West,2025-09-26,Active
+C0185,Kiara Gupta,Corporate,Boston,North,2023-05-03,Active
+C0186,Mia Brown,Consumer,Baltimore,East,2022-06-03,Active
+C0187,Grace Sharma,Consumer,Minneapolis,Central,2021-07-27,Active
+C0188,Liam Sharma,Corporate,Miami,South,2022-10-28,Active
+C0189,Ananya Mehta,Small Business,Los Angeles,West,2021-07-28,Active
+C0190,Kiara Rao,Small Business,Hartford,North,2023-06-09,Active
+C0191,Ethan Singh,Corporate,Baltimore,East,2024-09-30,Active
+C0192,Daniel Garcia,Consumer,Chicago,Central,2024-06-01,Active
+C0193,Omar Rao,Corporate,Miami,South,2025-12-21,Active
+C0194,Ethan Patel,Corporate,San Francisco,West,2022-02-05,Active
+C0195,Rohan Lopez,Consumer,Portland,North,2024-01-31,Active
+C0196,Zara Miller,Consumer,Philadelphia,East,2023-11-06,Active
+C0197,Nisha Garcia,Corporate,Dallas,Central,2021-05-21,Active
+C0198,Priya Khan,Consumer,Nashville,South,2022-03-02,Active
+C0199,Liam Mehta,Consumer,Seattle,West,2022-09-16,Active
+C0200,Vikram Patel,Corporate,Portland,North,2024-06-04,Inactive
+C0201,Omar Singh,Small Business,New York,East,2022-03-17,Active
+C0202,Meera Smith,Corporate,Chicago,Central,2025-05-22,Inactive
+C0203,Olivia Lopez,Corporate,Atlanta,South,2023-06-07,Active
+C0204,Kiara Lopez,Corporate,Los Angeles,West,2023-07-09,Active
+C0205,Leah Das,Consumer,Hartford,North,2023-06-26,Active
+C0206,Vikram Gupta,Consumer,Baltimore,East,2023-01-11,Active
+C0207,Grace Lopez,Small Business,Chicago,Central,2024-04-06,Active
+C0208,Liam Singh,Consumer,Miami,South,2021-08-29,Active
+C0209,Daniel Rao,Consumer,Los Angeles,West,2022-05-25,Inactive
+C0210,Sara Rao,Corporate,Boston,North,2025-02-04,Active
+C0211,Sara Young,Corporate,Philadelphia,East,2023-06-20,Inactive
+C0212,Meera Clark,Small Business,Dallas,Central,2024-09-06,Active
+C0213,Hugo Young,Consumer,Atlanta,South,2023-05-09,Active
+C0214,Noah Lopez,Consumer,San Diego,West,2021-05-24,Active
+C0215,Sara Khan,Small Business,Portland,North,2022-12-22,Active
+C0216,Meera Brown,Consumer,Baltimore,East,2021-10-07,Active
+C0217,Sara Gupta,Consumer,Minneapolis,Central,2025-06-04,Active
+C0218,Ethan Miller,Consumer,Miami,South,2024-06-29,Inactive
+C0219,Hugo Mehta,Small Business,Los Angeles,West,2024-05-09,Active
+C0220,Olivia Khan,Consumer,Portland,North,2023-11-22,Active
+C0221,Noah Garcia,Consumer,New York,East,2025-06-04,Active
+C0222,Vikram Brown,Consumer,Denver,Central,2025-08-15,Active
+C0223,Arjun Smith,Consumer,Atlanta,South,2024-06-08,Active
+C0224,Mateo Khan,Small Business,San Francisco,West,2025-07-18,Active
+C0225,Ethan Lewis,Consumer,Providence,North,2025-03-28,Active
+C0226,Liam Iyer,Corporate,Newark,East,2021-04-10,Active
+C0227,Arjun Smith,Consumer,Chicago,Central,2024-12-07,Active
+C0228,Liam Wilson,Small Business,Nashville,South,2024-08-14,Inactive
+C0229,Kiara Brown,Small Business,San Diego,West,2025-05-26,Active
+C0230,Omar Clark,Consumer,Boston,North,2022-05-28,Active
+C0231,Priya Nair,Consumer,Philadelphia,East,2021-08-16,Active
+C0232,Omar Nair,Corporate,Chicago,Central,2021-07-27,Active
+C0233,Arjun Gupta,Small Business,Atlanta,South,2021-03-15,Active
+C0234,Jonas Mehta,Consumer,Los Angeles,West,2023-04-11,Inactive
+C0235,Noah Brown,Consumer,Providence,North,2021-03-26,Active
+C0236,Mia Gupta,Consumer,Baltimore,East,2025-12-07,Active
+C0237,Zara Lewis,Corporate,Minneapolis,Central,2024-05-14,Active
+C0238,Zara Patel,Consumer,Charlotte,South,2022-09-04,Active
+C0239,Priya Mehta,Consumer,San Francisco,West,2022-02-18,Active
+C0240,Kabir Patel,Consumer,Portland,North,2025-11-07,Active
+C0241,Noah Lewis,Consumer,Philadelphia,East,2021-07-03,Active
+C0242,Noah Clark,Consumer,Dallas,Central,2025-10-02,Inactive
+C0243,Daniel Smith,Consumer,Atlanta,South,2024-11-18,Active
+C0244,Ines Davis,Consumer,Los Angeles,West,2025-11-28,Active
+C0245,Ivan Smith,Consumer,Hartford,North,2021-02-02,Active
+C0246,Nora Iyer,Consumer,Philadelphia,East,2024-06-13,Active
+C0247,Ivan Nair,Corporate,Chicago,Central,2024-03-28,Active
+C0248,Olivia Wilson,Consumer,Atlanta,South,2024-10-10,Active
+C0249,Zara Singh,Consumer,Seattle,West,2021-06-26,Active
+C0250,Jonas Singh,Corporate,Boston,North,2021-01-29,Inactive
+C0251,Kabir Gupta,Consumer,Baltimore,East,2025-03-05,Active
+C0252,Ethan Garcia,Corporate,Denver,Central,2025-01-16,Active
+C0253,Kabir Singh,Consumer,Atlanta,South,2021-04-01,Inactive
+C0254,Ananya Clark,Corporate,San Diego,West,2025-01-23,Active
+C0255,Emma Iyer,Consumer,Portland,North,2022-12-26,Active
+C0256,Ethan Iyer,Consumer,Baltimore,East,2022-11-18,Active
+C0257,Kabir Miller,Consumer,Minneapolis,Central,2024-04-23,Active
+C0258,Liam Singh,Corporate,Atlanta,South,2025-10-11,Active
+C0259,Leah Gupta,Consumer,San Francisco,West,2024-01-25,Inactive
+C0260,Ravi Miller,Small Business,Providence,North,2021-12-23,Active
+C0261,Vikram Garcia,Small Business,Newark,East,2024-06-26,Active
+C0262,Omar Patel,Consumer,Chicago,Central,2021-12-16,Active
+C0263,Priya Sharma,Corporate,Charlotte,South,2025-11-19,Active
+C0264,Hugo Lewis,Small Business,San Francisco,West,2025-05-14,Active
+C0265,Lucas Garcia,Corporate,Hartford,North,2021-05-29,Active
+C0266,Ananya Lopez,Consumer,Baltimore,East,2024-03-27,Active
+C0267,Ivan Nair,Corporate,Minneapolis,Central,2025-08-11,Active
+C0268,Ethan Miller,Consumer,Miami,South,2021-04-09,Active
+C0269,Meera Brown,Consumer,Los Angeles,West,2023-11-14,Active
+C0270,Ivan Iyer,Corporate,Portland,North,2025-05-25,Active
+C0271,Ananya Lopez,Small Business,New York,East,2023-09-09,Active
+C0272,Zara Clark,Consumer,Minneapolis,Central,2022-09-17,Active
+C0273,Lucas Das,Consumer,Nashville,South,2022-02-14,Active
+C0274,Kabir Iyer,Corporate,San Francisco,West,2025-02-24,Inactive
+C0275,Emma Rao,Consumer,Portland,North,2021-12-07,Active
+C0276,Ethan Smith,Consumer,Baltimore,East,2022-01-12,Active
+C0277,Mateo Iyer,Corporate,Minneapolis,Central,2025-04-08,Active
+C0278,Sara Lopez,Small Business,Miami,South,2025-03-07,Active
+C0279,Ethan Sharma,Consumer,Seattle,West,2024-04-10,Active
+C0280,Nora Young,Consumer,Portland,North,2021-11-30,Active
+C0281,Ananya Mehta,Corporate,Baltimore,East,2024-03-02,Active
+C0282,Ravi Miller,Small Business,Denver,Central,2021-01-05,Active
+C0283,Daniel Miller,Consumer,Nashville,South,2024-05-23,Active
+C0284,Emma Garcia,Corporate,Los Angeles,West,2022-09-12,Active
+C0285,Mateo Young,Small Business,Boston,North,2021-02-02,Active
+C0286,Noah Lopez,Small Business,New York,East,2025-03-31,Active
+C0287,Mia Clark,Small Business,Dallas,Central,2021-04-21,Active
+C0288,Lucas Young,Consumer,Charlotte,South,2024-12-02,Active
+C0289,Kiara Rao,Corporate,Los Angeles,West,2022-05-14,Active
+C0290,Priya Das,Consumer,Hartford,North,2021-03-03,Active
+C0291,Ananya Lopez,Consumer,New York,East,2022-08-31,Active
+C0292,Lucas Wilson,Consumer,Dallas,Central,2022-08-25,Active
+C0293,Jonas Gupta,Corporate,Miami,South,2023-04-11,Inactive
+C0294,Rohan Sharma,Consumer,Seattle,West,2022-09-19,Active
+C0295,Hugo Patel,Consumer,Hartford,North,2023-11-28,Active
+C0296,Mateo Clark,Corporate,Baltimore,East,2025-07-05,Active
+C0297,Leah Singh,Consumer,Denver,Central,2022-09-23,Active
+C0298,Ananya Wilson,Corporate,Nashville,South,2021-06-22,Active
+C0299,Kabir Lewis,Small Business,Los Angeles,West,2022-04-19,Active
+C0300,Ivan Brown,Consumer,Boston,North,2025-08-25,Active
+C0301,Rohan Clark,Consumer,Philadelphia,East,2022-08-28,Active
+C0302,Rohan Nair,Small Business,Dallas,Central,2022-09-30,Active
+C0303,Noah Das,Consumer,Charlotte,South,2025-05-11,Active
+C0304,Ivan Miller,Small Business,Los Angeles,West,2024-06-17,Active
+C0305,Kabir Young,Small Business,Providence,North,2024-01-15,Active
+C0306,Priya Patel,Consumer,Philadelphia,East,2024-04-18,Active
+C0307,Emma Gupta,Corporate,Dallas,Central,2021-04-15,Active
+C0308,Noah Nair,Consumer,Nashville,South,2025-10-21,Active
+C0309,Sara Khan,Small Business,San Francisco,West,2025-07-20,Active
+C0310,Hugo Young,Small Business,Providence,North,2021-08-30,Active
+C0311,Noah Khan,Consumer,Newark,East,2021-12-24,Inactive
+C0312,Zara Khan,Consumer,Chicago,Central,2023-11-16,Active
+C0313,Emma Rao,Small Business,Charlotte,South,2025-09-22,Active
+C0314,Ravi Iyer,Small Business,San Diego,West,2021-01-26,Active
+C0315,Lucas Brown,Small Business,Hartford,North,2023-09-01,Active
+C0316,Olivia Mehta,Corporate,Baltimore,East,2022-11-11,Active
+C0317,Kiara Miller,Consumer,Dallas,Central,2023-11-22,Active
+C0318,Kabir Lopez,Consumer,Atlanta,South,2023-10-07,Active
+C0319,Ananya Miller,Consumer,San Diego,West,2025-09-27,Active
+C0320,Nora Lopez,Consumer,Providence,North,2022-11-12,Active
+C0321,Mia Rao,Corporate,Baltimore,East,2024-01-05,Active
+C0322,Ivan Singh,Corporate,Chicago,Central,2023-04-27,Active
+C0323,Ivan Lopez,Consumer,Nashville,South,2025-11-04,Active
+C0324,Priya Davis,Consumer,San Diego,West,2024-08-10,Active
+C0325,Omar Rao,Consumer,Providence,North,2021-09-30,Active
+C0326,Lucas Smith,Consumer,Philadelphia,East,2023-05-01,Inactive
+C0327,Leah Gupta,Corporate,Dallas,Central,2022-02-08,Active
+C0328,Lucas Mehta,Consumer,Atlanta,South,2022-12-08,Active
+C0329,Arjun Lopez,Small Business,Seattle,West,2023-06-24,Active
+C0330,Liam Mehta,Consumer,Portland,North,2025-07-17,Inactive
+C0331,Ravi Mehta,Consumer,Newark,East,2022-02-25,Inactive
+C0332,Ines Nair,Corporate,Chicago,Central,2022-01-10,Active
+C0333,Ethan Nair,Consumer,Nashville,South,2023-12-05,Active
+C0334,Nisha Rao,Corporate,Seattle,West,2025-08-29,Active
+C0335,Arjun Gupta,Consumer,Providence,North,2022-01-12,Active
+C0336,Nora Sharma,Small Business,Baltimore,East,2022-01-27,Active
+C0337,Noah Wilson,Consumer,Minneapolis,Central,2024-03-20,Active
+C0338,Leah Sharma,Small Business,Atlanta,South,2024-10-16,Active
+C0339,Noah Wilson,Consumer,San Diego,West,2024-12-25,Active
+C0340,Ivan Singh,Consumer,Providence,North,2022-07-07,Active
+C0341,Liam Lopez,Small Business,Baltimore,East,2022-09-10,Active
+C0342,Emma Smith,Consumer,Dallas,Central,2022-02-10,Active
+C0343,Vikram Garcia,Consumer,Atlanta,South,2022-08-19,Active
+C0344,Liam Miller,Corporate,Los Angeles,West,2021-03-11,Active
+C0345,Priya Young,Small Business,Providence,North,2022-10-09,Inactive
+C0346,Lucas Lewis,Small Business,Philadelphia,East,2022-05-22,Active
+C0347,Nisha Clark,Small Business,Minneapolis,Central,2023-03-29,Active
+C0348,Grace Davis,Consumer,Charlotte,South,2025-08-12,Active
+C0349,Emma Lopez,Corporate,Los Angeles,West,2022-09-28,Inactive
+C0350,Ravi Miller,Small Business,Portland,North,2024-02-09,Active
+C0351,Arjun Mehta,Consumer,New York,East,2023-10-17,Active
+C0352,Meera Lewis,Small Business,Minneapolis,Central,2024-05-06,Active
+C0353,Grace Mehta,Corporate,Atlanta,South,2023-08-04,Active
+C0354,Asha Singh,Consumer,San Francisco,West,2023-04-11,Active
+C0355,Olivia Miller,Corporate,Hartford,North,2024-06-07,Active
+C0356,Kabir Rao,Small Business,Baltimore,East,2024-12-22,Active
+C0357,Ananya Lopez,Consumer,Denver,Central,2021-03-27,Active
+C0358,Noah Nair,Consumer,Nashville,South,2023-11-28,Active
+C0359,Zara Gupta,Corporate,San Diego,West,2025-02-22,Active
+C0360,Nora Davis,Small Business,Providence,North,2021-07-06,Active
+C0361,Rohan Rao,Consumer,Philadelphia,East,2021-08-17,Active
+C0362,Ethan Young,Consumer,Chicago,Central,2024-02-18,Active
+C0363,Mia Young,Consumer,Charlotte,South,2021-11-20,Inactive
+C0364,Leah Sharma,Small Business,San Francisco,West,2025-01-01,Active
+C0365,Lucas Iyer,Consumer,Hartford,North,2024-11-10,Active
+C0366,Meera Iyer,Corporate,New York,East,2022-01-02,Active
+C0367,Hugo Iyer,Consumer,Denver,Central,2024-11-17,Active
+C0368,Arjun Brown,Corporate,Charlotte,South,2023-06-04,Active
+C0369,Ines Smith,Small Business,Los Angeles,West,2024-03-01,Active
+C0370,Mateo Gupta,Consumer,Providence,North,2021-05-25,Active
+C0371,Hugo Khan,Consumer,Baltimore,East,2022-06-30,Active
+C0372,Daniel Lewis,Corporate,Minneapolis,Central,2023-02-01,Active
+C0373,Ananya Garcia,Consumer,Charlotte,South,2022-11-30,Active
+C0374,Ravi Nair,Consumer,Seattle,West,2025-08-09,Inactive
+C0375,Mateo Brown,Small Business,Hartford,North,2021-03-05,Active
+C0376,Grace Patel,Small Business,New York,East,2024-12-05,Active
+C0377,Hugo Brown,Corporate,Denver,Central,2025-04-20,Active
+C0378,Liam Davis,Consumer,Atlanta,South,2024-05-31,Active
+C0379,Noah Smith,Corporate,San Diego,West,2022-08-08,Active
+C0380,Mateo Smith,Consumer,Boston,North,2025-07-27,Active
+C0381,Nora Patel,Consumer,New York,East,2024-10-31,Active
+C0382,Leah Rao,Corporate,Denver,Central,2024-07-03,Active
+C0383,Ines Nair,Corporate,Atlanta,South,2021-09-23,Active
+C0384,Grace Lewis,Consumer,San Diego,West,2024-04-10,Active
+C0385,Asha Rao,Small Business,Portland,North,2022-11-24,Active
+C0386,Mateo Nair,Small Business,New York,East,2024-10-09,Active
+C0387,Meera Khan,Corporate,Minneapolis,Central,2023-03-30,Active
+C0388,Emma Clark,Corporate,Atlanta,South,2022-02-21,Active
+C0389,Sara Wilson,Consumer,San Diego,West,2021-06-08,Active
+C0390,Meera Rao,Corporate,Boston,North,2022-06-21,Active
+C0391,Nisha Mehta,Corporate,Philadelphia,East,2021-09-25,Active
+C0392,Priya Young,Consumer,Denver,Central,2024-07-13,Active
+C0393,Grace Garcia,Small Business,Nashville,South,2024-04-27,Active
+C0394,Olivia Clark,Consumer,Los Angeles,West,2023-08-09,Active
+C0395,Ines Lewis,Corporate,Hartford,North,2022-12-04,Active
+C0396,Olivia Khan,Corporate,Philadelphia,East,2021-08-01,Inactive
+C0397,Olivia Miller,Small Business,Chicago,Central,2023-05-10,Active
+C0398,Kiara Nair,Consumer,Nashville,South,2025-08-10,Active
+C0399,Emma Mehta,Consumer,San Francisco,West,2021-05-15,Inactive
+C0400,Kabir Patel,Small Business,Boston,North,2024-10-19,Active

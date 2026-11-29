@@ -1,0 +1,49 @@
+Product_ID,Product_Name,Category,Subcategory,Brand,Unit_Cost,List_Price
+P001,Northpeak Chair 101,Furniture,Chairs,Northpeak,32.04,65.32
+P002,Lumora Chair 102,Furniture,Chairs,Lumora,80.18,115.78
+P003,Vantix Chair 103,Furniture,Chairs,Vantix,67.69,126.69
+P004,Corewell Chair 104,Furniture,Chairs,Corewell,222.77,341.57
+P005,Northpeak Desk 105,Furniture,Desks,Northpeak,307.31,560.16
+P006,Lumora Desk 106,Furniture,Desks,Lumora,274.09,475.22
+P007,Vantix Desk 107,Furniture,Desks,Vantix,100.02,191.49
+P008,Corewell Desk 108,Furniture,Desks,Corewell,274.66,601.45
+P009,Northpeak Bookcase 109,Furniture,Bookcases,Northpeak,247.76,392.6
+P010,Lumora Bookcase 110,Furniture,Bookcases,Lumora,270.85,363.68
+P011,Vantix Bookcase 111,Furniture,Bookcases,Vantix,296.9,396.8
+P012,Corewell Bookcase 112,Furniture,Bookcases,Corewell,163.99,251.95
+P013,Northpeak Monitor 113,Electronics,Monitors,Northpeak,228.81,469.82
+P014,Lumora Monitor 114,Electronics,Monitors,Lumora,159.43,216.43
+P015,Vantix Monitor 115,Electronics,Monitors,Vantix,235.19,317.74
+P016,Corewell Monitor 116,Electronics,Monitors,Corewell,330.68,508.37
+P017,Northpeak Keyboard 117,Electronics,Keyboards,Northpeak,27.95,41.44
+P018,Lumora Keyboard 118,Electronics,Keyboards,Lumora,85.74,122.92
+P019,Vantix Keyboard 119,Electronics,Keyboards,Vantix,46.85,93.27
+P020,Corewell Keyboard 120,Electronics,Keyboards,Corewell,52.38,89.13
+P021,Northpeak Headset 121,Electronics,Headsets,Northpeak,122.42,256.85
+P022,Lumora Headset 122,Electronics,Headsets,Lumora,31.89,47.93
+P023,Vantix Headset 123,Electronics,Headsets,Vantix,116.19,256.62
+P024,Corewell Headset 124,Electronics,Headsets,Corewell,18.0,33.09
+P025,Northpeak Paper 125,Office Supplies,Paper,Northpeak,12.48,25.38
+P026,Lumora Paper 126,Office Supplies,Paper,Lumora,11.82,19.38
+P027,Vantix Paper 127,Office Supplies,Paper,Vantix,9.71,15.96
+P028,Corewell Paper 128,Office Supplies,Paper,Corewell,14.65,24.44
+P029,Northpeak Binder 129,Office Supplies,Binders,Northpeak,13.48,27.81
+P030,Lumora Binder 130,Office Supplies,Binders,Lumora,19.33,27.99
+P031,Vantix Binder 131,Office Supplies,Binders,Vantix,8.66,12.28
+P032,Corewell Binder 132,Office Supplies,Binders,Corewell,7.52,12.15
+P033,Northpeak Pen 133,Office Supplies,Pens,Northpeak,8.09,11.73
+P034,Lumora Pen 134,Office Supplies,Pens,Lumora,12.07,20.26
+P035,Vantix Pen 135,Office Supplies,Pens,Vantix,13.87,21.14
+P036,Corewell Pen 136,Office Supplies,Pens,Corewell,2.26,3.71
+P037,Northpeak Lamp 137,Accessories,Lamps,Northpeak,33.07,48.3
+P038,Lumora Lamp 138,Accessories,Lamps,Lumora,96.53,141.2
+P039,Vantix Lamp 139,Accessories,Lamps,Vantix,28.76,56.8
+P040,Corewell Lamp 140,Accessories,Lamps,Corewell,79.34,127.22
+P041,Northpeak Bag 141,Accessories,Bags,Northpeak,104.83,172.77
+P042,Lumora Bag 142,Accessories,Bags,Lumora,45.02,72.34
+P043,Vantix Bag 143,Accessories,Bags,Vantix,101.75,214.42
+P044,Corewell Bag 144,Accessories,Bags,Corewell,93.81,162.25
+P045,Northpeak Cable 145,Accessories,Cables,Northpeak,17.06,37.11
+P046,Lumora Cable 146,Accessories,Cables,Lumora,22.51,32.14
+P047,Vantix Cable 147,Accessories,Cables,Vantix,3.39,5.95
+P048,Corewell Cable 148,Accessories,Cables,Corewell,9.17,19.12

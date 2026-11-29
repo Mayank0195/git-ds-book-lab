@@ -1,22 +1,38 @@
 {
  "models": [
   {
-   "name": "probe",
-   "queries": {
-    "Customers_Raw": "let\n    Source = Csv.Document(File.Contents(DataFolder & \"customers.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Promoted, {{\"Customer_ID\", type text}})\nin\n    Typed"
-   },
    "tables": [
     {
      "name": "Sales",
-     "m": "let\n    Source = Csv.Document(File.Contents(DataFolder & \"sales.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Promoted, {{\"Sales_ID\", Int64.Type}, {\"Customer_ID\", type text}, {\"Order_Date\", type date}, {\"Amount\", Currency.Type}})\nin\n    Typed"
+     "m": "let\n    Source = Csv.Document(File.Contents(DataFolder & \"sales.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Promoted, {{\"Sales_ID\", type text}, {\"Order_Date\", type date}, {\"Ship_Date\", type date}, {\"Customer_ID\", type text}, {\"Product_ID\", type text}, {\"Region_ID\", type text}, {\"Salesperson_ID\", type text}, {\"Quantity\", Int64.Type}, {\"Unit_Price\", Currency.Type}, {\"Discount\", type number}, {\"Cost\", Currency.Type}, {\"Sales_Amount\", Currency.Type}, {\"Profit\", Currency.Type}})\nin\n    Typed"
     },
     {
      "name": "Customers",
-     "m": "let S = Customers_Raw, T = Table.TransformColumns(S, {{\"Region\", each Text.Proper(Text.Trim(_)), type text}}) in T"
+     "m": "let\n    Source = Csv.Document(File.Contents(DataFolder & \"customers.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Promoted, {{\"Customer_ID\", type text}, {\"Customer_Name\", type text}, {\"Segment\", type text}, {\"City\", type text}, {\"Region\", type text}, {\"Signup_Date\", type date}, {\"Customer_Status\", type text}})\nin\n    Typed"
+    },
+    {
+     "name": "Products",
+     "m": "let\n    Source = Csv.Document(File.Contents(DataFolder & \"products.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Promoted, {{\"Product_ID\", type text}, {\"Product_Name\", type text}, {\"Category\", type text}, {\"Subcategory\", type text}, {\"Brand\", type text}, {\"Unit_Cost\", Currency.Type}, {\"List_Price\", Currency.Type}})\nin\n    Typed"
+    },
+    {
+     "name": "Regions",
+     "m": "let\n    Source = Csv.Document(File.Contents(DataFolder & \"regions.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Promoted, {{\"Region_ID\", type text}, {\"Region_Name\", type text}, {\"Headquarters\", type text}, {\"Manager_Email\", type text}})\nin\n    Typed"
+    },
+    {
+     "name": "Salespeople",
+     "m": "let\n    Source = Csv.Document(File.Contents(DataFolder & \"salespeople.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Promoted, {{\"Salesperson_ID\", type text}, {\"Salesperson_Name\", type text}, {\"Region_ID\", type text}, {\"Hire_Date\", type date}})\nin\n    Typed"
+    },
+    {
+     "name": "Returns",
+     "m": "let\n    Source = Csv.Document(File.Contents(DataFolder & \"returns.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Promoted, {{\"Return_ID\", type text}, {\"Sales_ID\", type text}, {\"Return_Date\", type date}, {\"Return_Reason\", type text}})\nin\n    Typed"
+    },
+    {
+     "name": "Targets",
+     "m": "let\n    Source = Csv.Document(File.Contents(DataFolder & \"targets.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(Promoted, {{\"Period\", type date}, {\"Region_ID\", type text}, {\"Product_Category\", type text}, {\"Sales_Target\", Currency.Type}, {\"Budget_Amount\", Currency.Type}})\nin\n    Typed"
     },
     {
      "name": "Calendar",
-     "dax": "ADDCOLUMNS ( CALENDAR ( DATE ( 2025, 1, 1 ), DATE ( 2025, 3, 31 ) ), \"Month\", FORMAT ( [Date], \"MMM\" ), \"Month_No\", MONTH ( [Date] ) )"
+     "dax": "VAR FirstYear = YEAR ( MIN ( Sales[Order_Date] ) )\nVAR LastYear = YEAR ( MAX ( Sales[Order_Date] ) )\nRETURN\n    ADDCOLUMNS (\n        CALENDAR ( DATE ( FirstYear, 1, 1 ), DATE ( LastYear, 12, 31 ) ),\n        \"Year\", YEAR ( [Date] ),\n        \"Quarter\", \"Q\" & QUARTER ( [Date] ),\n        \"Month_No\", MONTH ( [Date] ),\n        \"Month\", FORMAT ( [Date], \"mmm\" ),\n        \"Year_Month\", FORMAT ( [Date], \"yyyy-mm\" ),\n        \"Weekday_No\", WEEKDAY ( [Date], 2 ),\n        \"Weekday\", FORMAT ( [Date], \"ddd\" ),\n        \"Is_Working_Day\", WEEKDAY ( [Date], 2 ) <= 5,\n        \"Fiscal_Year\", \"FY\" & ( YEAR ( [Date] ) + IF ( MONTH ( [Date] ) >= 7, 1, 0 ) ),\n        \"Fiscal_Month_No\", MOD ( MONTH ( [Date] ) - 7, 12 ) + 1\n    )"
     }
    ],
    "relationships": [
@@ -25,16 +41,37 @@
      "to": "Customers[Customer_ID]"
     },
     {
+     "from": "Sales[Product_ID]",
+     "to": "Products[Product_ID]"
+    },
+    {
+     "from": "Sales[Region_ID]",
+     "to": "Regions[Region_ID]"
+    },
+    {
+     "from": "Sales[Salesperson_ID]",
+     "to": "Salespeople[Salesperson_ID]"
+    },
+    {
      "from": "Sales[Order_Date]",
      "to": "Calendar[Date]"
-    }
-   ],
-   "measures": [
+    },
     {
-     "table": "Sales",
-     "name": "Total Amount",
-     "expr": "SUM ( Sales[Amount] )",
-     "format": "#,0.00"
+     "from": "Sales[Ship_Date]",
+     "to": "Calendar[Date]",
+     "active": false
+    },
+    {
+     "from": "Returns[Sales_ID]",
+     "to": "Sales[Sales_ID]"
+    },
+    {
+     "from": "Targets[Period]",
+     "to": "Calendar[Date]"
+    },
+    {
+     "from": "Targets[Region_ID]",
+     "to": "Regions[Region_ID]"
     }
    ],
    "sortBy": [
@@ -42,102 +79,46 @@
      "table": "Calendar",
      "column": "Month",
      "by": "Month_No"
+    },
+    {
+     "table": "Calendar",
+     "column": "Weekday",
+     "by": "Weekday_No"
     }
    ],
    "dateTable": "Calendar[Date]",
-   "roles": [
-    {
-     "name": "North",
-     "filters": {
-      "Customers": "Customers[Region] = \"North\""
-     }
-    },
-    {
-     "name": "ByEmail",
-     "filters": {
-      "Customers": "Customers[Email] = USERPRINCIPALNAME ()"
-     }
-    }
-   ],
+   "measures": [],
+   "queries": {
+    "CleanCustomers": "let\n    Source = Csv.Document(File.Contents(DataFolder & \"raw\\customers_raw.csv\"), [Delimiter = \",\", Encoding = 65001]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Trimmed = Table.TransformColumns(Promoted, {{\"Segment\", each Text.Proper(Text.Trim(_)), type text}})\nin\n    Trimmed"
+   },
+   "name": "i8eead33b5a211310",
    "items": [
     {
-     "id": "t1",
      "kind": "dax",
-     "query": "EVALUATE SUMMARIZECOLUMNS ( Customers[Region], \"Total\", [Total Amount] )"
+     "query": "DEFINE\nMEASURE 'Sales'[Total Revenue] =\nSUM ( Sales[Sales_Amount] )\nEVALUATE\nSUMMARIZECOLUMNS (\n    ROLLUPADDISSUBTOTAL ( Products[Category], \"IsGrandTotal\" ),\n    \"Total Revenue\", [Total Revenue]\n)\nORDER BY [IsGrandTotal], Products[Category]",
+     "id": "x3140c0250fb354ac"
     },
     {
-     "id": "t2",
      "kind": "dax",
-     "query": "DEFINE COLUMN Sales[Big] = IF ( Sales[Amount] > 80, \"Big\", \"Small\" ) EVALUATE SELECTCOLUMNS ( Sales, \"id\", Sales[Sales_ID], \"Big\", Sales[Big] )"
+     "query": "DEFINE\nCOLUMN 'Sales'[Line Value] =\nSales[Quantity] * Sales[Unit_Price]\nMEASURE 'Sales'[Total Revenue] =\nSUM ( Sales[Sales_Amount] )\nEVALUATE\nTOPN ( 4, SELECTCOLUMNS ( 'Sales', \"Sales_ID\", Sales[Sales_ID], \"Quantity\", Sales[Quantity], \"Unit_Price\", Sales[Unit_Price], \"Line Value\", 'Sales'[Line Value] ), Sales[Sales_ID], ASC )\nORDER BY Sales[Sales_ID]",
+     "id": "x2a22120dabfde62a"
     },
     {
-     "id": "t3",
      "kind": "dax",
-     "query": "DEFINE MEASURE Sales[YTD] = TOTALYTD ( [Total Amount], Calendar[Date] ) EVALUATE SUMMARIZECOLUMNS ( Calendar[Month], \"Amt\", [Total Amount], \"YTD\", [YTD] )"
+     "query": "DEFINE\nCOLUMN 'Sales'[Line Value] =\nSales[Quantity] * Sales[Unit_Price]\nMEASURE 'Sales'[Total Revenue] =\nSUM ( Sales[Sales_Amount] )\nMEASURE 'Sales'[Revenue YTD] =\nTOTALYTD ( [Total Revenue], 'Calendar'[Date] )\nMEASURE 'Sales'[Margin %] =\nDIVIDE ( SUM ( Sales[Profit] ), [Total Revenue] )\nEVALUATE\nSUMMARIZECOLUMNS (\n    'Calendar'[Year],\n    \"Revenue YTD\", [Revenue YTD], \"Margin %\", [Margin %]\n)\nORDER BY 'Calendar'[Year]",
+     "id": "x76b0764c80c23ad6"
     },
     {
-     "id": "t4",
-     "kind": "dax",
-     "query": "EVALUATE SUMMARIZECOLUMNS ( Customers[Region], \"Total\", [Total Amount] )",
-     "roles": "North"
-    },
-    {
-     "id": "t5",
-     "kind": "dax",
-     "query": "EVALUATE ROW ( \"user\", USERPRINCIPALNAME (), \"rows\", COUNTROWS ( Customers ) )",
-     "roles": "ByEmail",
-     "user": "ravi@contoso.example"
-    },
-    {
-     "id": "t6",
-     "kind": "dax",
-     "query": "EVALUATE SELECTCOLUMNS ( INFO.STORAGETABLECOLUMNS (), \"table\", [TABLE_ID], \"col\", [COLUMN_ID], \"dict\", [DICTIONARY_SIZE] )"
-    },
-    {
-     "id": "t7",
-     "kind": "dax",
-     "query": "DEFINE TABLE Top2 = TOPN ( 2, Sales, Sales[Amount] ) EVALUATE Top2"
-    },
-    {
-     "id": "t8",
-     "kind": "dax",
-     "query": "EVALUATE ROW ( \"x\", SUM ( Sales[Nope] ) )"
-    },
-    {
-     "id": "m1",
      "kind": "m",
-     "expr": "let S = Customers_Raw, D = Table.Distinct(Table.SelectColumns(S, {\"Region\"})) in D"
+     "expr": "CleanCustomers",
+     "rows": 5,
+     "id": "x3f5c866ab6aa5898"
     },
     {
-     "id": "m2",
      "kind": "m",
-     "expr": "let F = Folder.Files(DataFolder & \"monthly\"), C = Table.Combine(List.Transform(F[Content], each Table.PromoteHeaders(Csv.Document(_)))), U = Table.UnpivotOtherColumns(C, {\"Product\"}, \"Month\", \"Units\") in U"
-    },
-    {
-     "id": "m3",
-     "kind": "m",
-     "expr": "let S = Table.FromRecords({[a = \"1\"], [a = \"x\"]}), T = Table.TransformColumnTypes(S, {{\"a\", Int64.Type}}) in T"
-    },
-    {
-     "id": "m4",
-     "kind": "m",
-     "expr": "let G = Table.Group(Customers_Raw, {\"Region\"}, {{\"Rows\", each _, type table}}) in G"
-    },
-    {
-     "id": "m5",
-     "kind": "m",
-     "expr": "Date.AddDays(#date(2025, 1, 31), 1)"
-    },
-    {
-     "id": "m6",
-     "kind": "m",
-     "expr": "let x = 1 / \"a\" in x"
-    },
-    {
-     "id": "tm",
-     "kind": "timing",
-     "query": "EVALUATE SUMMARIZECOLUMNS ( Customers[Region], \"Total\", [Total Amount] )",
-     "repeat": 2
+     "expr": "let\n    Source = CleanCustomers,\n    Bad = Table.TransformColumnTypes(Source, {{\"Signup_Date\", type date}}),\n    Errors = Table.SelectRowsWithErrors(Bad, {\"Signup_Date\"})\nin\n    Errors",
+     "rows": 40,
+     "id": "x2092f9c46d7ac831"
     }
    ]
   }

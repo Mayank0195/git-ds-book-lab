@@ -334,10 +334,10 @@ class Runner
             "    __V = if __R[HasError] then [#\"error\" = __R[Error][Message], reason = __R[Error][Reason]]\n" +
             "        else if Value.Is(__R[Value], type table) then\n" +
             "            [schema = Table.ToRecords(Table.Schema(__R[Value])[[Name], [TypeName]]),\n" +
-            "             rows = List.Transform(Table.ToRows(Table.FirstN(__R[Value], " + maxRows + ")), (r) => List.Transform(r, __Cell)),\n" +
+            "             rows = let __F = Table.FirstN(__R[Value], " + maxRows + "), __C = List.Transform(Table.ColumnNames(__F), (c) => List.Transform(Table.Column(__F, c), __Cell)) in if List.IsEmpty(__C) then {} else List.Zip(__C),\n" +
             "             count = Table.RowCount(__R[Value])]\n" +
             "        else [value = __Cell(__R[Value])]," +
-            "\n    __Out = #table({\"Payload\"}, {{ Text.FromBinary(Json.FromValue(__V)) }})\nin\n    __Out";
+            "\n    __J = try Text.FromBinary(Json.FromValue(__V)) otherwise Text.FromBinary(Json.FromValue([#\"error\" = \"the result could not be serialised\"])),\n    __Out = #table({\"Payload\"}, {{ __J }})\nin\n    __Out";
         var t = new Table { Name = name };
         t.Columns.Add(new DataColumn { Name = "Payload", DataType = DataType.String, SourceColumn = "Payload" });
         t.Partitions.Add(new Partition { Name = name, Source = new MPartitionSource { Expression = wrapped } });
@@ -356,7 +356,7 @@ class Runner
         string payload;
         using (var conn = Open(null, null))
         using (var cmd = new AdomdCommand($"EVALUATE '{name}'", conn))
-        using (var r = cmd.ExecuteReader()) { r.Read(); payload = r.GetString(0); }
+        using (var r = cmd.ExecuteReader()) { r.Read(); payload = r.IsDBNull(0) ? "{\"error\":\"no payload\"}" : r.GetString(0); }
         m.Tables.Remove(name);
         m.SaveChanges();
         var o = JsonNode.Parse(payload)!.AsObject();

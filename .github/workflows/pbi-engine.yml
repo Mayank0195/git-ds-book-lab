@@ -28,6 +28,10 @@ jobs:
           "installer exit code: $($p.ExitCode)"
           "Power BI Desktop " + (Get-Item "C:\Program Files\Microsoft Power BI Desktop\bin\PBIDesktop.exe").VersionInfo.ProductVersion
           "msmdsrv " + (Get-Item "C:\Program Files\Microsoft Power BI Desktop\bin\msmdsrv.exe").VersionInfo.ProductVersion
+      - name: Tools available on the runner
+        shell: pwsh
+        run: |
+          if (Get-Command sqllocaldb -ErrorAction SilentlyContinue) { sqllocaldb versions; sqllocaldb info } else { "sqllocaldb: not installed" }
       - name: Build the runner
         shell: pwsh
         run: dotnet build engine\Runner.csproj -c Release -o runner --nologo -v q
