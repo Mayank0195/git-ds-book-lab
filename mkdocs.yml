@@ -1,0 +1,4 @@
+site_name: churn-model
+nav:
+  - Home: index.md
+  - Model card: model_card.md

@@ -1,0 +1,21 @@
+name: p3-docs
+on:
+  push:
+    branches: [book/p3-ci]
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install mkdocs
+      - name: Build the site (warnings are errors)
+        run: mkdocs build --strict && find site -name '*.html' | sort
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: site/
