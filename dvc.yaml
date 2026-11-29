@@ -1,27 +1,12 @@
 stages:
-  prepare:
-    cmd: python scripts/p4/pipeline.py prepare
-    deps: [data/source/customers.csv, scripts/p4/pipeline.py]
-    params: [prepare]
-    outs: [data/prepared]
-  featurize:
-    cmd: python scripts/p4/pipeline.py featurize
-    deps: [data/prepared, scripts/p4/pipeline.py]
-    params: [featurize]
-    outs: [data/features]
-  train:
-    cmd: python scripts/p4/pipeline.py train
-    deps: [data/features, scripts/p4/pipeline.py]
-    params: [train]
-    outs: [models/model.joblib]
   evaluate:
-    cmd: python scripts/p4/pipeline.py evaluate
-    deps: [data/features, models/model.joblib, scripts/p4/pipeline.py]
+    cmd: PYTHONPATH=src python scripts/evaluate.py data/sample/customers.csv 2>/dev/null
+    deps:
+      - data/sample/customers.csv
+      - scripts/evaluate.py
+      - src/churn
+    params:
+      - train
     metrics:
       - reports/metrics.json:
-          cache: false
-    plots:
-      - reports/roc.csv:
-          x: fpr
-          y: tpr
           cache: false
