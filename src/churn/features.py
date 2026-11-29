@@ -11,3 +11,4 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     plans = pd.get_dummies(df["plan"], prefix="plan", dtype=int)
     return pd.concat([X, plans], axis=1)
 # tenure in months
+# churn label: 1 = left within the period
