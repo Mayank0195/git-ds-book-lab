@@ -14,10 +14,5 @@
   "dbo.Returns": "returns.csv",
   "dbo.Targets": "targets.csv"
  },
- "items": [
-  {
-   "id": "q7dec527b0e31cf2f",
-   "sql": "SELECT TOP 3 c.Segment, COUNT(*) AS Orders, SUM(s.Sales_Amount) AS Revenue\nFROM dbo.Sales AS s JOIN dbo.Customers AS c ON c.Customer_ID = s.Customer_ID\nGROUP BY c.Segment ORDER BY Revenue DESC;"
-  }
- ]
+ "items": []
 }

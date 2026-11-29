@@ -38,7 +38,14 @@ class Runner
         dataFolder = Path.GetFullPath(args[2]);
         if (!dataFolder.EndsWith("\\")) dataFolder += "\\";
         srv = new Server();
-        srv.Connect($"Data Source=localhost:{port}");
+        for (int k = 0; ; k++)
+        {
+            srv.Connect($"Data Source=localhost:{port}");
+            if (srv.Databases.Count > 0) break;
+            srv.Disconnect();
+            if (k > 60) throw new Exception("Power BI Desktop did not create its database");
+            System.Threading.Thread.Sleep(3000);
+        }
         db = srv.Databases[0];
         Console.WriteLine($"engine {srv.Version}, compatibility level {db.CompatibilityLevel}");
         foreach (var mn in job["models"]!.AsArray())
