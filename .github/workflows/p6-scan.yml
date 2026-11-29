@@ -51,5 +51,7 @@ jobs:
           persist-credentials: false
       - run: python3 -m pip install --quiet zizmor==1.33.1
       - name: Audit the workflows
+        env:
+          NO_COLOR: "1"
         run: |
           zizmor --no-progress --offline .github/workflows/p6-*.yml || echo "zizmor exit status: $?"

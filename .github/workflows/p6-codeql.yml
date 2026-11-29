@@ -25,7 +25,7 @@ jobs:
       - name: Findings in the SARIF file
         run: |
           ls codeql-results/
-          jq -r '"rules run: \([.runs[].tool.driver.rules[]?] | length), results: \([.runs[].results[]] | length)"' \
+          jq -r '"query packs: \([.runs[].tool.extensions[]?.name] | join(", ")); results: \([.runs[].results[]] | length)"' \
             codeql-results/*.sarif
           jq -r '.runs[].results[] | "\(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine) \(.ruleId)"' \
             codeql-results/*.sarif | sort
