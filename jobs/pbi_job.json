@@ -95,30 +95,8 @@
    "items": [
     {
      "kind": "dax",
-     "query": "DEFINE\nMEASURE 'Sales'[Total Revenue] =\nSUM ( Sales[Sales_Amount] )\nEVALUATE\nSUMMARIZECOLUMNS (\n    ROLLUPADDISSUBTOTAL ( Products[Category], \"IsGrandTotal\" ),\n    \"Total Revenue\", [Total Revenue]\n)\nORDER BY [IsGrandTotal], Products[Category]",
-     "id": "x3140c0250fb354ac"
-    },
-    {
-     "kind": "dax",
-     "query": "DEFINE\nCOLUMN 'Sales'[Line Value] =\nSales[Quantity] * Sales[Unit_Price]\nMEASURE 'Sales'[Total Revenue] =\nSUM ( Sales[Sales_Amount] )\nEVALUATE\nTOPN ( 4, SELECTCOLUMNS ( 'Sales', \"Sales_ID\", Sales[Sales_ID], \"Quantity\", Sales[Quantity], \"Unit_Price\", Sales[Unit_Price], \"Line Value\", 'Sales'[Line Value] ), Sales[Sales_ID], ASC )\nORDER BY Sales[Sales_ID]",
-     "id": "x2a22120dabfde62a"
-    },
-    {
-     "kind": "dax",
-     "query": "DEFINE\nCOLUMN 'Sales'[Line Value] =\nSales[Quantity] * Sales[Unit_Price]\nMEASURE 'Sales'[Total Revenue] =\nSUM ( Sales[Sales_Amount] )\nMEASURE 'Sales'[Revenue YTD] =\nTOTALYTD ( [Total Revenue], 'Calendar'[Date] )\nMEASURE 'Sales'[Margin %] =\nDIVIDE ( SUM ( Sales[Profit] ), [Total Revenue] )\nEVALUATE\nSUMMARIZECOLUMNS (\n    'Calendar'[Year],\n    \"Revenue YTD\", [Revenue YTD], \"Margin %\", [Margin %]\n)\nORDER BY 'Calendar'[Year]",
-     "id": "x76b0764c80c23ad6"
-    },
-    {
-     "kind": "m",
-     "expr": "CleanCustomers",
-     "rows": 5,
-     "id": "x3f5c866ab6aa5898"
-    },
-    {
-     "kind": "m",
-     "expr": "let\n    Source = CleanCustomers,\n    Bad = Table.TransformColumnTypes(Source, {{\"Signup_Date\", type date}}),\n    Errors = Table.SelectRowsWithErrors(Bad, {\"Signup_Date\"})\nin\n    Errors",
-     "rows": 40,
-     "id": "x2092f9c46d7ac831"
+     "query": "DEFINE\nCOLUMN 'Sales'[Line Value] =\nSales[Quantity] * Sales[Unit_Price]\nMEASURE 'Sales'[Total Revenue] =\nSUM ( Sales[Sales_Amount] )\nEVALUATE\nTOPN ( 4, SELECTCOLUMNS ( 'Sales', \"Sales_ID\", Sales[Sales_ID], \"Quantity\", Sales[Quantity], \"Unit_Price\", Sales[Unit_Price], \"Line Value\", 'Sales'[Line Value] ), [Sales_ID], ASC )\nORDER BY [Sales_ID]",
+     "id": "x0481cb342016eeae"
     }
    ]
   }

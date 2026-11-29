@@ -344,7 +344,7 @@ class Runner
             "             rows = let __F = Table.FirstN(__R[Value], " + maxRows + "), __C = List.Transform(Table.ColumnNames(__F), (c) => List.Transform(Table.Column(__F, c), __Cell)) in if List.IsEmpty(__C) then {} else List.Zip(__C),\n" +
             "             count = Table.RowCount(__R[Value])]\n" +
             "        else [value = __Cell(__R[Value])]," +
-            "\n    __J = try Text.FromBinary(Json.FromValue(__V)) otherwise Text.FromBinary(Json.FromValue([#\"error\" = \"the result could not be serialised\"])),\n    __Out = #table({\"Payload\"}, {{ __J }})\nin\n    __Out";
+            "\n    __J0 = try Text.FromBinary(Json.FromValue(__V)),\n    __J = if __J0[HasError] then Text.FromBinary(Json.FromValue([#\"error\" = \"could not serialise the result: \" & __J0[Error][Message]])) else __J0[Value],\n    __Out = #table({\"Payload\"}, {{ __J }})\nin\n    __Out";
         var t = new Table { Name = name };
         t.Columns.Add(new DataColumn { Name = "Payload", DataType = DataType.String, SourceColumn = "Payload" });
         t.Partitions.Add(new Partition { Name = name, Source = new MPartitionSource { Expression = wrapped } });
