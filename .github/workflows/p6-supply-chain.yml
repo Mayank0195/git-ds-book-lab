@@ -1,0 +1,58 @@
+name: p6-supply-chain
+on:
+  push:
+    branches: [book/p6-security]
+permissions:
+  contents: read
+jobs:
+  sign-model:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write              # OIDC token for keyless signing
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@v4.1.4
+      - name: Train a tiny model
+        run: |
+          python3 -m pip install --quiet scikit-learn joblib pandas
+          python3 -c "import joblib; from sklearn.linear_model import LogisticRegression; \
+          joblib.dump(LogisticRegression().fit([[0], [1]], [0, 1]), 'model.joblib')"
+          sha256sum model.joblib
+      - name: Sign and verify without keys
+        run: |
+          cosign sign-blob --yes model.joblib --bundle model.sigstore.json 2> sign.log
+          grep -E 'tlog entry|Wrote bundle' sign.log || true
+          cosign verify-blob model.joblib --bundle model.sigstore.json \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          echo "tampered" >> model.joblib
+          cosign verify-blob model.joblib --bundle model.sigstore.json \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com 2>&1 \
+            | tail -n 1 || true
+  provenance:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build the wheel
+        run: python3 -m pip install --quiet build && python3 -m build --wheel && ls dist/
+      - uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: dist/*.whl
+      - name: Verify the attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify dist/*.whl --repo "$GITHUB_REPOSITORY" --format json > v.json
+          jq -r '.[0].verificationResult.signature.certificate
+                 | "builder: \(.buildSignerURI)\nsource:  \(.sourceRepositoryURI)@\(.sourceRepositoryRef)"' v.json
+          jq -r '.[0].verificationResult.statement.subject[0] | "subject: \(.name) sha256:\(.digest.sha256)"' v.json
