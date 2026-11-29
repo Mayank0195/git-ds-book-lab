@@ -14,10 +14,5 @@
   "dbo.Returns": "returns.csv",
   "dbo.Targets": "targets.csv"
  },
- "items": [
-  {
-   "id": "q06bf72d976ef5870",
-   "sql": "SELECT COUNT(*) AS n FROM dbo.Sales;"
-  }
- ]
+ "items": []
 }

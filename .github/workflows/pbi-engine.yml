@@ -32,6 +32,12 @@ jobs:
         shell: pwsh
         run: |
           if (Get-Command sqllocaldb -ErrorAction SilentlyContinue) { sqllocaldb versions; sqllocaldb info } else { "sqllocaldb: not installed" }
+      - name: Prepare RetailDB in SQL Server LocalDB
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force models | Out-Null
+          Copy-Item engine\retaildb.sql models\retaildb.sql
+          .\engine\localdb.ps1
       - name: Build the runner
         shell: pwsh
         run: dotnet build engine\Runner.csproj -c Release -o runner --nologo -v q

@@ -136,15 +136,33 @@
    "items": [
     {
      "kind": "m",
-     "expr": "Sales",
+     "expr": "let\n    Source = Excel.Workbook(File.Contents(DataFolder & \"aster_reference.xlsx\"), null, true),\n    Sheets = Table.SelectColumns(Source, {\"Name\", \"Kind\"})\nin\n    Sheets",
      "rows": 3,
-     "id": "x8af38a45f55e1a2d"
+     "id": "xa4d1e150e589d53e"
     },
     {
      "kind": "m",
-     "expr": "let\n    Source = Customers,\n    Kept = Table.SelectColumns(Source, {\"Customer_ID\", \"Segment\"})\nin\n    Kept",
+     "expr": "let\n    Source = Json.Document(File.Contents(DataFolder & \"api\\exchange_rates.json\")),\n    Rates = Table.FromRecords(Source[rates])\nin\n    Rates",
      "rows": 3,
-     "id": "x413f75f476775d90"
+     "id": "xbe4f9a84cbcc75ee"
+    },
+    {
+     "kind": "m",
+     "expr": "let\n    Source = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/Mayank0195/git-ds-book-lab/pbi/engine/data/regions.csv\")),\n    Promoted = Table.PromoteHeaders(Source)\nin\n    Promoted",
+     "rows": 3,
+     "id": "x9c72590dd864c885"
+    },
+    {
+     "kind": "m",
+     "expr": "let\n    Source = Sql.Database(\"(localdb)\\MSSQLLocalDB\", \"RetailDB\"),\n    Sales = Source{[Schema = \"dbo\", Item = \"Sales\"]}[Data],\n    Filtered = Table.SelectRows(Sales, each [Order_Date] >= #date(2025, 12, 1)),\n    Grouped = Table.Group(Filtered, {\"Region_ID\"}, {{\"Revenue\", each List.Sum([Sales_Amount]), type number}})\nin\n    Grouped",
+     "rows": 3,
+     "id": "xf22c4428099ea870"
+    },
+    {
+     "kind": "m",
+     "expr": "let\n    Source = Sql.Database(\"(localdb)\\MSSQLLocalDB\", \"RetailDB\", [Query = \"SELECT TOP 5 st.text FROM sys.dm_exec_query_stats qs CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) st WHERE st.text LIKE '%Region_ID%' AND st.text NOT LIKE '%dm_exec%' ORDER BY qs.last_execution_time DESC\"])\nin\n    Source",
+     "rows": 5,
+     "id": "x1f9a79310fea8e46"
     }
    ]
   }
