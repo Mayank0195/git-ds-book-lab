@@ -1,0 +1,175 @@
+name: p5-pipeline
+on:
+  push:
+    branches: [book/p5-pipeline]
+  schedule:
+    - cron: "23 3 * * 1"          # weekly retraining (default branch only)
+permissions:
+  contents: read
+concurrency:
+  group: p5-${{ github.ref }}
+  cancel-in-progress: false        # never cancel a running training
+env:
+  PIP_DEPS: pandas scikit-learn joblib
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      rows: ${{ steps.check.outputs.rows }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m pip install --quiet pandas
+      - id: check
+        name: Validate the training data
+        run: |
+          python3 - <<'EOF'
+          import os, pandas as pd
+          df = pd.read_csv("data/sample/customers.csv")
+          assert df.customer_id.is_unique, "duplicate customer IDs"
+          assert (df.monthly_spend >= 0).all(), "negative spend"
+          assert set(df.churned) <= {0, 1}, "invalid labels"
+          print(f"{len(df)} rows, churn rate {df.churned.mean():.3f}: OK")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"rows={len(df)}\n")
+          EOF
+
+  sweep:
+    needs: validate
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        model: [logreg]
+        C: ["0.001", "0.01", "0.1", "1.0"]
+        include:
+          - model: tree
+            C: "0"
+            depth: 3
+          - model: tree
+            C: "0"
+            depth: 6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: scripts/p5/train.py
+      - run: python -m pip install $PIP_DEPS
+      - name: Train one configuration
+        run: python scripts/p5/train.py ${{ matrix.model }} ${{ matrix.C }} ${{ matrix.depth || 0 }} out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: result-${{ strategy.job-index }}
+          path: out/result.json
+          retention-days: 3
+
+  select:
+    needs: sweep
+    runs-on: ubuntu-latest
+    outputs:
+      model: ${{ steps.best.outputs.model }}
+      C: ${{ steps.best.outputs.C }}
+      depth: ${{ steps.best.outputs.depth }}
+      auc: ${{ steps.best.outputs.auc }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: result-*
+          path: results
+      - id: best
+        name: Pick the best configuration
+        run: |
+          python3 - <<'EOF'
+          import glob, json, os
+          rs = sorted((json.load(open(f)) for f in glob.glob("results/*/result.json")),
+                      key=lambda r: r["auc"], reverse=True)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as s:
+              s.write("### Sweep\n\n| model | C | depth | AUC |\n|---|---|---|---|\n")
+              for r in rs:
+                  s.write(f"| {r['model']} | {r['C']} | {r['max_depth']} | {r['auc']} |\n")
+          for r in rs:
+              print(f"{r['model']:7} C={r['C']:<6} depth={r['max_depth']} auc={r['auc']}")
+          b = rs[0]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as o:
+              o.write(f"model={b['model']}\nC={b['C']}\ndepth={b['max_depth']}\nauc={b['auc']}\n")
+          print("best:", b)
+          EOF
+
+  final:
+    needs: select
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install $PIP_DEPS
+      - name: Train the selected model
+        run: |
+          python scripts/p5/train.py ${{ needs.select.outputs.model }} \
+            ${{ needs.select.outputs.C }} ${{ needs.select.outputs.depth }} model
+      - name: Write the model card
+        env:
+          MODEL: ${{ needs.select.outputs.model }}
+          C: ${{ needs.select.outputs.C }}
+          AUC: ${{ needs.select.outputs.auc }}
+        run: |
+          cat > model/MODEL_CARD.md <<EOF
+          # Model card: churn ${GITHUB_SHA::7}
+          - Model: $MODEL (C=$C), trained by run $GITHUB_RUN_ID
+          - Data: data/sample/customers.csv, $(($(wc -l < data/sample/customers.csv) - 1)) rows
+          - Test ROC AUC: $AUC (30 % stratified hold-out, seed 7)
+          - Code: commit $GITHUB_SHA on $GITHUB_REF_NAME
+          EOF
+          cat model/MODEL_CARD.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: model
+          path: model/
+
+  drift:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m pip install --quiet pandas numpy
+      - name: PSI between older and newer customers
+        run: python3 scripts/p5/drift.py
+
+  image:
+    needs: final
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: model
+          path: model
+      - name: Build and smoke-test a model image
+        run: |
+          cat > Dockerfile <<'EOF'
+          FROM python:3.13-slim
+          RUN pip install --no-cache-dir pandas scikit-learn joblib
+          COPY model/ /model/
+          CMD ["python", "-c", "import joblib; m = joblib.load('/model/model.joblib'); print('loaded', type(m).__name__)"]
+          EOF
+          docker build -q -t churn-model:${GITHUB_SHA::7} . > /dev/null
+          docker run --rm churn-model:${GITHUB_SHA::7}
+          docker image ls churn-model --format '{{.Repository}}:{{.Tag}} {{.Size}}'
+
+  report:
+    needs: [validate, select, final, drift, image]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write                # commit comments
+    steps:
+      - name: Comment on the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: |
+            **p5-pipeline** run ${{ github.run_id }}: ${{ needs.image.result }}
+            rows=${{ needs.validate.outputs.rows }}, best=${{ needs.select.outputs.model }}
+            C=${{ needs.select.outputs.C }}, AUC=${{ needs.select.outputs.auc }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" -f body="$BODY" \
+            --jq '"commented: " + .html_url'
