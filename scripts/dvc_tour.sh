@@ -5,6 +5,9 @@ step() { printf '\n=== %s\n' "$*"; }
 git config user.name "Asha Rao"; git config user.email "asha.rao@example.com"
 
 step "dvc init and a local remote"
+# The lab's main also holds Project 4's pipeline (dvc.yaml); this tour is
+# about data files only, so it starts without it.
+git rm -q --ignore-unmatch dvc.yaml dvc.lock
 dvc init -q
 dvc remote add -d storage /tmp/dvc-storage
 cat .dvc/config
